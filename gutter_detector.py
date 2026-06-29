@@ -299,9 +299,15 @@ class GutterDetector:
         self._miss_count = 0
         self._last_valid_state = None
         self._last_valid_overlay = None
+        self._last_valid_overlay_geom = None   # drawing cache for live-frame HOLD overlay
         self._invalid_streak = 0
         self._last_valid_time = 0.0
         self._blue_track_width_px = 0.0
+        self._blue_last_pair_center = None
+        self._lock_left_cx = None
+        self._lock_right_cx = None
+        self._lock_miss = 0
+        self._overlay_line_smooth = {}
         self._fps_counter = 0
         self._fps_timer = time.time()
         self._actual_fps = 0.0
@@ -310,6 +316,57 @@ class GutterDetector:
         self._detect_counter = 0
         self._cached_state = None
         self._detect_generation = 0
+        self._exp_guard_count = 0
+        self._exp_guard_out = 0    # consecutive frames brightness out of target band
+
+    def _auto_exp_guard(self, frame):
+        """Runtime exposure guard: drift correction without reopening camera."""
+        if int(getattr(config, "CAMERA_EXPOSURE_AUTO", 0)) > 0:
+            return  # V4L2 auto-exp is active, skip
+        if not getattr(config, "CAMERA_AUTO_TUNE", True):
+            return
+
+        self._exp_guard_count += 1
+        if self._exp_guard_count % 30 != 0:
+            return  # check every ~1s at 30fps
+
+        mean = _frame_brightness(frame)
+        lo = float(getattr(config, "CAMERA_TUNE_MEAN_LO", 70))
+        hi = float(getattr(config, "CAMERA_TUNE_MEAN_HI", 130))
+        target = float(getattr(config, "CAMERA_TARGET_MEAN", 90))
+
+        if lo <= mean <= hi:
+            self._exp_guard_out = 0
+            return
+
+        self._exp_guard_out += 1
+        if self._exp_guard_out < 4:  # ~4s out of band before adjusting
+            return
+
+        self._exp_guard_out = 0
+        cur_exp = int(getattr(config, "CAMERA_EXPOSURE", 80))
+        cur_gain = int(getattr(config, "CAMERA_GAIN", 100))
+
+        if mean < lo:
+            new_exp = min(cur_exp + 25, 300)
+            new_gain = cur_gain
+            if new_exp <= cur_exp:
+                new_gain = min(cur_gain + 20, 150)
+        else:  # mean > hi
+            new_exp = max(cur_exp - 25, 3)
+            new_gain = cur_gain
+            if new_exp >= cur_exp:
+                new_gain = max(cur_gain - 20, 32)
+
+        if new_exp != cur_exp or new_gain != cur_gain:
+            apply_camera_tuning(self.device, exposure=new_exp)
+            config.CAMERA_EXPOSURE = new_exp
+            config.CAMERA_GAIN = new_gain
+            print(
+                f"[GUTTER] Auto exp adjust: mean={mean:.0f} "
+                f"exp {cur_exp}->{new_exp} gain {cur_gain}->{new_gain}",
+                flush=True,
+            )
 
     def open(self) -> bool:
         dev_path = f"/dev/video{self.device}"
@@ -416,7 +473,152 @@ class GutterDetector:
                 self._smooth_angle_deg = target_ang
         return self._smooth_offset_px, self._smooth_angle_deg
 
+    def _smooth_overlay_line(self, key: str, value: float) -> float:
+        alpha = getattr(config, "GUTTER_OVERLAY_LINE_ALPHA", 0.20)
+        if key not in self._overlay_line_smooth:
+            self._overlay_line_smooth[key] = float(value)
+        else:
+            prev = self._overlay_line_smooth[key]
+            self._overlay_line_smooth[key] = alpha * float(value) + (1.0 - alpha) * prev
+        return self._overlay_line_smooth[key]
+
+    def _reset_overlay_line_smooth(self):
+        self._overlay_line_smooth = {}
+
+    def _draw_cached_geom(self, overlay):
+        """Draw remembered gutter lines from last valid detection onto a live frame."""
+        g = self._last_valid_overlay_geom
+        if g is None or overlay is None:
+            return
+        if g["tag"] not in ("SINGLE", "BLOB"):
+            cv2.line(overlay, (int(g["lx_top"]) + g["roi_left"], g["y_top"] + g["roi_top"]),
+                     (int(g["lx_bottom"]) + g["roi_left"], g["y_bottom"] + g["roi_top"]), (0, 255, 255), 3)
+            cv2.line(overlay, (int(g["rx_top"]) + g["roi_left"], g["y_top"] + g["roi_top"]),
+                     (int(g["rx_bottom"]) + g["roi_left"], g["y_bottom"] + g["roi_top"]), (0, 255, 255), 3)
+        cv2.line(overlay, (int(g["center_top"]) + g["roi_left"], g["y_top"] + g["roi_top"]),
+                 (int(g["center_bottom"]) + g["roi_left"], g["y_bottom"] + g["roi_top"]), (0, 0, 255), 3)
+        cv2.line(overlay, (g["cx"], self.roi_top), (g["cx"], self.roi_bottom), (0, 255, 0), 2)
+        cv2.circle(overlay, (g["cb_x"], g["cb_y"]), 7, (0, 0, 255), -1)
+        cv2.circle(overlay, (g["cx"], g["cb_y"]), 9, (0, 255, 0), 2)
+
+    @staticmethod
+    def _marker_cx_at(marker: dict, y: float) -> float:
+        return float(marker["slope"]) * float(y) + float(marker["intercept"])
+
+    def _match_locked_pair(self, markers, y_eval: float):
+        if self._lock_left_cx is None or self._lock_right_cx is None or len(markers) < 2:
+            return None
+        best = None
+        best_cost = None
+        for i, a in enumerate(markers):
+            ax = self._marker_cx_at(a, y_eval)
+            for b in markers[i + 1:]:
+                bx = self._marker_cx_at(b, y_eval)
+                left, right = (a, b) if ax < bx else (b, a)
+                lx = self._marker_cx_at(left, y_eval)
+                rx = self._marker_cx_at(right, y_eval)
+                cost = abs(lx - self._lock_left_cx) + abs(rx - self._lock_right_cx)
+                if best_cost is None or cost < best_cost:
+                    best_cost = cost
+                    best = (left, right)
+        if best is None:
+            return None
+        max_cost = getattr(config, "GUTTER_BLUE_MAX_PAIR_SEP_PX", 580) * 0.35
+        if best_cost > max_cost:
+            self._lock_miss += 1
+            return None
+        left, right = best
+        lx = self._marker_cx_at(left, y_eval)
+        rx = self._marker_cx_at(right, y_eval)
+        alpha = 0.25
+        self._lock_left_cx = alpha * lx + (1.0 - alpha) * self._lock_left_cx
+        self._lock_right_cx = alpha * rx + (1.0 - alpha) * self._lock_right_cx
+        self._lock_miss = 0
+        return left, right
+
+    def _select_outer_pair(self, markers, y_eval: float, min_sep: float, max_sep: float):
+        """Pick leftmost/rightmost tape centroids — stable like single-line + width."""
+        if len(markers) < 2:
+            return None
+        xs = [(self._marker_cx_at(m, y_eval), m) for m in markers]
+        xs.sort(key=lambda t: t[0])
+        lx, left = xs[0]
+        rx, right = xs[-1]
+        sep = rx - lx
+        if sep < min_sep or sep > max_sep:
+            return None
+        self._lock_left_cx = lx
+        self._lock_right_cx = rx
+        self._lock_miss = 0
+        return left, right
+
+    def _simple_pair_geometry(self, left, right, roi_h: int):
+        """Centerline from DIRECT measurements — same method as single-line, just two tapes."""
+        lxc = left.get("x_coords", [])
+        rxc = right.get("x_coords", [])
+        lyc = left.get("y_coords", [])
+        ryc = right.get("y_coords", [])
+        if len(lxc) < 2 or len(rxc) < 2:
+            # Fallback to fitted-line method
+            y_eval = int(roi_h * getattr(config, "GUTTER_BLUE_EVAL_BOTTOM_RATIO", 0.96))
+            lcx = self._marker_cx_at(left, y_eval)
+            rcx = self._marker_cx_at(right, y_eval)
+            if lcx > rcx:
+                left, right = right, left
+                lcx, rcx = rcx, lcx
+            center_bottom = 0.5 * (lcx + rcx)
+            gutter_width = max(rcx - lcx, 12.0)
+            avg_slope = 0.5 * (float(left["slope"]) + float(right["slope"]))
+            y_top = max(int(left["y_top"]), int(right["y_top"]))
+            y_bottom = min(y_eval, int(max(left["y_bottom"], right["y_bottom"])))
+            span = max(y_bottom - y_top, 16)
+            center_top = center_bottom - avg_slope * span
+            angle_deg = float(np.degrees(np.arctan2(center_bottom - center_top, span)))
+            half = gutter_width * 0.5
+            return {
+                "y_top": y_top, "y_bottom": y_bottom,
+                "center_top": center_top, "center_bottom": center_bottom,
+                "gutter_width": int(round(gutter_width)),
+                "lx_top": center_top - half, "lx_bottom": center_bottom - half,
+                "rx_top": center_top + half, "rx_bottom": center_bottom + half,
+                "short": True, "angle_deg": angle_deg, "simple": True,
+            }
+
+        # --- Direct measurement (same principle as single-line) ---
+        # Bottom: use each marker's bottom-most measured point
+        l_bot, r_bot = lxc[-1], rxc[-1]
+        l_bot_y, r_bot_y = lyc[-1], ryc[-1]
+        # Top: use each marker's top-most measured point
+        l_top, r_top = lxc[0], rxc[0]
+        l_top_y, r_top_y = lyc[0], ryc[0]
+
+        if l_bot > r_bot:
+            l_bot, r_bot = r_bot, l_bot
+            l_top, r_top = r_top, l_top
+            l_bot_y, r_bot_y = r_bot_y, l_bot_y
+            l_top_y, r_top_y = r_top_y, l_top_y
+
+        center_bottom = 0.5 * (l_bot + r_bot)
+        center_top = 0.5 * (l_top + r_top)
+        y_bottom = int(0.5 * (l_bot_y + r_bot_y))
+        y_top = int(0.5 * (l_top_y + r_top_y))
+        gutter_width = int(r_bot - l_bot)
+        span = max(y_bottom - y_top, 16)
+        angle_deg = float(np.degrees(np.arctan2(center_bottom - center_top, span)))
+
+        return {
+            "y_top": y_top, "y_bottom": y_bottom,
+            "center_top": center_top, "center_bottom": center_bottom,
+            "gutter_width": gutter_width,
+            # Yellow lines: direct measurement from each tape
+            "lx_top": l_top, "lx_bottom": l_bot,
+            "rx_top": r_top, "rx_bottom": r_bot,
+            "short": True, "angle_deg": angle_deg, "simple": True,
+        }
+
     def _pair_geometry(self, left, right, roi_h: int):
+        if getattr(config, "GUTTER_BLUE_SIMPLE_CENTER", True):
+            return self._simple_pair_geometry(left, right, roi_h)
         """Centerline from two tape markers; short-tape fallback at bottom row."""
         min_overlap = getattr(config, "GUTTER_BLUE_MIN_OVERLAP_PX", 22)
         short_mode = getattr(config, "GUTTER_BLUE_SHORT_TAPE_MODE", True)
@@ -665,7 +867,17 @@ class GutterDetector:
             held["held"] = True
             held["flicker"] = True
             held["timestamp"] = now
-            if self._last_valid_overlay is not None:
+            if self._last_overlay is not None and self._last_valid_overlay_geom is not None:
+                self._draw_cached_geom(self._last_overlay)
+                _overlay_put_text(
+                    self._last_overlay,
+                    f"FLICKER {self._invalid_streak}/{flicker_max}",
+                    (12, 52),
+                    0.55,
+                    (0, 220, 255),
+                    2,
+                )
+            elif self._last_valid_overlay is not None:
                 overlay = self._last_valid_overlay.copy()
                 _overlay_put_text(
                     overlay,
@@ -681,6 +893,11 @@ class GutterDetector:
         age = now - self._last_valid_time
         if age > hold_sec:
             state["held"] = False
+            self._reset_overlay_line_smooth()
+            self._lock_miss += 1
+            if self._lock_miss >= getattr(config, "GUTTER_BLUE_PAIR_LOCK_MAX_MISS", 10):
+                self._lock_left_cx = None
+                self._lock_right_cx = None
             return state
 
         held = dict(self._last_valid_state)
@@ -690,7 +907,17 @@ class GutterDetector:
         held["timestamp"] = now
         fade = max(0.0, 1.0 - age / hold_sec)
         held["confidence"] = float(held.get("confidence", 0.5)) * fade
-        if self._last_valid_overlay is not None:
+        if self._last_overlay is not None and self._last_valid_overlay_geom is not None:
+            self._draw_cached_geom(self._last_overlay)
+            _overlay_put_text(
+                self._last_overlay,
+                f"HOLD {age:.2f}s conf={held['confidence']:.2f}",
+                (12, 52),
+                0.55,
+                (0, 200, 255),
+                2,
+            )
+        elif self._last_valid_overlay is not None:
             overlay = self._last_valid_overlay.copy()
             _overlay_put_text(
                 overlay,
@@ -790,11 +1017,10 @@ class GutterDetector:
             ).astype(np.uint8) * 255
             mask = cv2.bitwise_or(mask, cv2.bitwise_and(blue_dom, hue_gate))
 
-        # Motion blur and MJPEG blocks often split one tape into islands. Close
-        # vertically first so a broken marker still fits as one long candidate.
+        # Close with square kernels — works at any tape angle, not just vertical.
         mask = cv2.medianBlur(mask, 3)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 5), np.uint8), iterations=2)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((13, 3), np.uint8), iterations=1)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8), iterations=2)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8), iterations=1)
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8), iterations=1)
         mask = cv2.dilate(mask, None, iterations=1)
         return mask, hsv
@@ -827,6 +1053,132 @@ class GutterDetector:
             if by + bh < y_touch and not tall_enough:
                 return False
         return True
+
+    def _detect_single_line(self, frame):
+        """Simple single blue tape detection — largest contour = the line to follow."""
+        mask, _hsv = self._build_blue_mask(frame)
+        self._last_mask = mask
+
+        # ROI: bottom half of image (ground-facing)
+        roi_top = int(mask.shape[0] * (1.0 - config.ROI_BOTTOM_RATIO))
+        roi_mask = mask[roi_top:, :]
+
+        contours, _ = cv2.findContours(roi_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        valid = [c for c in contours if cv2.contourArea(c) >= config.MIN_CONTOUR_AREA]
+
+        state = {
+            "valid": False, "offset_px": 0, "offset_cm": 0.0,
+            "angle_deg": 0.0, "gutter_width_px": 0, "confidence": 0.0,
+            "timestamp": time.time(), "mode": "single",
+        }
+
+        overlay = frame.copy()
+        cv2.rectangle(overlay, (0, roi_top), (self.width - 1, mask.shape[0] - 1), (255, 180, 0), 1)
+        cv2.line(overlay, (self.cx, roi_top), (self.cx, mask.shape[0] - 1), (0, 255, 0), 2)
+
+        if not valid:
+            self._last_overlay = overlay
+            state["blue_markers"] = 0
+            return state
+
+        best = max(valid, key=cv2.contourArea)
+        bx, by, bw, bh = cv2.boundingRect(best)
+        area = cv2.contourArea(best)
+
+        # Multi-segment projection for angle
+        num_segments = 8
+        x_coords, y_coords = [], []
+        seg_h = max(bh // num_segments, 1)
+        for s in range(num_segments):
+            y0 = by + s * seg_h
+            y1 = y0 + seg_h
+            seg = roi_mask[y0:y1, bx:bx + bw]
+            if seg.size == 0:
+                continue
+            col_sums = seg.sum(axis=0)
+            if col_sums.sum() == 0:
+                continue
+            cols = np.arange(col_sums.shape[0])
+            cx_seg = np.average(cols, weights=col_sums) + bx
+            cy_seg = (y0 + y1) / 2.0
+            x_coords.append(cx_seg)
+            y_coords.append(cy_seg)
+
+        if len(x_coords) < 3:
+            M = cv2.moments(best)
+            if M["m00"] == 0:
+                self._last_overlay = overlay
+                state["blue_markers"] = 1
+                return state
+            cx_roi = int(M["m10"] / M["m00"])
+            offset_px = cx_roi - self.cx
+            offset_cm = offset_px / config.PIXELS_PER_CM if config.PIXELS_PER_CM > 0 else 0.0
+            rect = cv2.minAreaRect(best)
+            rw, rh = rect[1]
+            angle = rect[2]
+            if rw > rh:
+                angle_deg = 90 + angle
+            else:
+                angle_deg = -angle
+            if angle_deg > 90:
+                angle_deg -= 180
+            elif angle_deg < -90:
+                angle_deg += 180
+        else:
+            coeffs = np.polyfit(y_coords, x_coords, 1)
+            slope = coeffs[0]
+            angle_deg = float(np.degrees(np.arctan(slope)))
+            if angle_deg > 45:
+                angle_deg -= 90
+            elif angle_deg < -45:
+                angle_deg += 90
+            bottom_cx = x_coords[-1]
+            offset_px = int(bottom_cx - self.cx)
+            offset_cm = offset_px / config.PIXELS_PER_CM if config.PIXELS_PER_CM > 0 else 0.0
+
+        # Smooth (uses LINE_SMOOTH_ALPHA from config)
+        alpha = getattr(config, "LINE_SMOOTH_ALPHA", 0.58)
+        if not hasattr(self, "_single_smooth_ready") or not self._single_smooth_ready:
+            self._single_offset_cm = offset_cm
+            self._single_angle_deg = angle_deg
+            self._single_smooth_ready = True
+        else:
+            self._single_offset_cm = alpha * offset_cm + (1.0 - alpha) * self._single_offset_cm
+            self._single_angle_deg = alpha * angle_deg + (1.0 - alpha) * self._single_angle_deg
+
+        # Draw overlay
+        contour_roi = best + np.array([[[0, roi_top]]], dtype=best.dtype)
+        cv2.drawContours(overlay, [contour_roi], -1, (255, 0, 0), 2)
+        cv2.rectangle(overlay, (bx, by + roi_top), (bx + bw, by + bh + roi_top), (80, 180, 255), 1)
+        # Red line: detected tape centerline
+        if len(x_coords) >= 2:
+            fit_y1 = int(min(y_coords)) + roi_top
+            fit_y2 = int(max(y_coords)) + roi_top
+            fit_x1 = int(np.polyval(coeffs if len(x_coords) >= 3 else [0, bottom_cx], fit_y1 - roi_top))
+            fit_x2 = int(np.polyval(coeffs if len(x_coords) >= 3 else [0, bottom_cx], fit_y2 - roi_top))
+            cv2.line(overlay, (fit_x1, fit_y1), (fit_x2, fit_y2), (0, 0, 255), 3)
+        # Red dot at bottom center
+        cv2.circle(overlay, (int(offset_px + self.cx), by + bh + roi_top), 7, (0, 0, 255), -1)
+        cv2.circle(overlay, (self.cx, by + bh + roi_top), 9, (0, 255, 0), 2)
+        _overlay_put_text(
+            overlay,
+            f"SINGLE off={int(round(offset_px))}px ang={self._single_angle_deg:+.1f}deg area={int(area)}",
+            (12, 28), 0.58, (0, 255, 255), 2,
+        )
+
+        confidence = min(1.0, area / max(config.MIN_CONTOUR_AREA * 20.0, 1.0))
+        state.update({
+            "valid": True,
+            "offset_px": int(round(self._single_offset_cm * config.PIXELS_PER_CM)),
+            "offset_cm": float(self._single_offset_cm),
+            "angle_deg": float(self._single_angle_deg),
+            "gutter_width_px": int(np.sqrt(area)),
+            "confidence": float(confidence),
+            "blue_markers": 1,
+            "blue_mode": "SINGLE",
+        })
+        self._last_overlay = overlay
+        return state
 
     def _detect_blue_marker(self, frame, to_full_px: float = 1.0):
         fh, fw = frame.shape[:2]
@@ -892,6 +1244,7 @@ class GutterDetector:
         def fit_marker(contour):
             area = float(cv2.contourArea(contour))
             bx, by, bw, bh = cv2.boundingRect(contour)
+            # --- Position: original weighted-center polyfit (proven accurate) ---
             x_coords, left_coords, right_coords, y_coords = [], [], [], []
             segments = 10
             seg_h = max(bh // segments, 1)
@@ -914,17 +1267,29 @@ class GutterDetector:
                 y_coords.append(float((y0 + y1) * 0.5))
 
             if len(x_coords) >= 2:
-                center_coeffs = np.polyfit(y_coords, x_coords, 1)
+                # --- Slope: minAreaRect is robust at any angle ---
+                rect = cv2.minAreaRect(contour)
+                (rx, ry), (rw, rh), rect_angle = rect
+                if rw > rh:
+                    tape_angle_deg = 90.0 + rect_angle
+                else:
+                    tape_angle_deg = -rect_angle
+                while tape_angle_deg > 45.0:
+                    tape_angle_deg -= 90.0
+                while tape_angle_deg < -45.0:
+                    tape_angle_deg += 90.0
+                slope = float(np.tan(np.radians(tape_angle_deg)))
+                # Intercept: fit with fixed slope through weighted centers
+                intercept = float(np.mean([x - slope * y for x, y in zip(x_coords, y_coords)]))
+                # Left/right edges: use polyfit for position accuracy
                 left_coeffs = np.polyfit(y_coords, left_coords, 1)
                 right_coeffs = np.polyfit(y_coords, right_coords, 1)
-                slope = center_coeffs[0]
-                intercept = center_coeffs[1]
+                left_slope, left_intercept = float(left_coeffs[0]), float(left_coeffs[1])
+                right_slope, right_intercept = float(right_coeffs[0]), float(right_coeffs[1])
                 y_top = max(0, int(by))
                 y_bottom = min(roi_mask.shape[0] - 1, int(by + bh))
                 x_top = int(slope * y_top + intercept)
                 x_bottom = int(slope * y_bottom + intercept)
-                left_slope, left_intercept = float(left_coeffs[0]), float(left_coeffs[1])
-                right_slope, right_intercept = float(right_coeffs[0]), float(right_coeffs[1])
             else:
                 moments = cv2.moments(contour)
                 if moments["m00"] == 0:
@@ -950,6 +1315,8 @@ class GutterDetector:
                 "x_bottom": x_bottom,
                 "y_top": y_top,
                 "y_bottom": y_bottom,
+                "x_coords": x_coords if len(x_coords) >= 2 else [float(x_bottom)],
+                "y_coords": y_coords if len(x_coords) >= 2 else [float(y_top)],
             }
 
         markers = [m for m in (fit_marker(c) for c in valid) if m is not None]
@@ -978,63 +1345,23 @@ class GutterDetector:
         selected = None
         single_marker = None
         roi_cx = cx - roi_left
-        if getattr(config, "GUTTER_BLUE_BLOB_PRIMARY", False):
-            geom = self._blob_center_geometry(markers, roi_mask.shape)
-            if geom is not None:
-                selected = ("blob", geom)
+        min_sep = getattr(config, "GUTTER_BLUE_MIN_PAIR_SEP_PX", 140) * px_scale
+        max_sep = getattr(config, "GUTTER_BLUE_MAX_PAIR_SEP_PX", 560) * px_scale
+        y_eval = int(roi_mask.shape[0] * getattr(config, "GUTTER_BLUE_EVAL_BOTTOM_RATIO", 0.92))
 
-        if selected is None and getattr(config, "GUTTER_BLUE_REQUIRE_PAIR", True):
-            min_sep = getattr(config, "GUTTER_BLUE_MIN_PAIR_SEP_PX", 140) * px_scale
-            max_sep = getattr(config, "GUTTER_BLUE_MAX_PAIR_SEP_PX", 560) * px_scale
-            y_eval = int(roi_mask.shape[0] * getattr(config, "GUTTER_BLUE_EVAL_BOTTOM_RATIO", 0.92))
-            best_score = None
-            for i, a in enumerate(markers):
-                for b in markers[i + 1:]:
-                    ax = a["slope"] * y_eval + a["intercept"]
-                    bx = b["slope"] * y_eval + b["intercept"]
-                    left, right = (a, b) if ax < bx else (b, a)
-                    left_x = left["slope"] * y_eval + left["intercept"]
-                    right_x = right["slope"] * y_eval + right["intercept"]
-                    sep = right_x - left_x
-                    if sep < min_sep or sep > max_sep:
-                        continue
-                    center = 0.5 * (left_x + right_x)
-                    parallel_penalty = abs(left["slope"] - right["slope"]) * roi_mask.shape[0]
-                    center_penalty = abs(center - roi_cx) * 0.08
-                    width_penalty = 0.0
-                    if self._blue_track_width_px > 0:
-                        remembered_w = self._blue_track_width_px / max(to_full_px, 1e-6)
-                        width_penalty = abs(sep - remembered_w) * 0.20
-                    score = (
-                        left["area"] + right["area"]
-                        - parallel_penalty * 8.0
-                        - center_penalty
-                        - width_penalty
-                    )
-                    if best_score is None or score > best_score:
-                        best_score = score
-                        selected = (left, right)
-        if selected is None and not getattr(config, "GUTTER_BLUE_REQUIRE_PAIR", True):
-            best = max(markers, key=lambda m: m["area"])
-            selected = (best, best)
-
-        if selected is None and getattr(config, "GUTTER_BLUE_ALLOW_SINGLE", True):
-            best_single = None
-            min_single_area = min_area * getattr(config, "GUTTER_BLUE_SINGLE_MIN_AREA_SCALE", 2.0)
-            for marker in markers:
-                if marker["area"] < min_single_area:
-                    continue
-                geom = self._single_marker_geometry(marker, roi_mask.shape[0])
-                if geom is None:
-                    continue
-                center_err = abs(geom["center_bottom"] - roi_cx)
-                bottom_bonus = float(marker["y_bottom"]) * 0.25
-                score = marker["area"] + bottom_bonus - center_err * 0.10
-                if best_single is None or score > best_single[0]:
-                    best_single = (score, marker, geom)
-            if best_single is not None:
-                _score, single_marker, geom = best_single
-                selected = ("single", geom)
+        # Simple pair: top 2 markers by area = the two blue tapes
+        if len(markers) >= 2:
+            by_area = sorted(markers, key=lambda m: m["area"], reverse=True)
+            a, b = by_area[0], by_area[1]
+            ax = self._marker_cx_at(a, y_eval)
+            bx = self._marker_cx_at(b, y_eval)
+            left_m, right_m = (a, b) if ax < bx else (b, a)
+            lx = self._marker_cx_at(left_m, y_eval)
+            rx = self._marker_cx_at(right_m, y_eval)
+            sep = rx - lx
+            if min_sep <= sep <= max_sep:
+                selected = (left_m, right_m)
+                self._blue_last_pair_center = 0.5 * (lx + rx)
 
         if selected is None and getattr(config, "GUTTER_BLUE_ALLOW_BLOB_CENTER", True):
             geom = self._blob_center_geometry(markers, roi_mask.shape)
@@ -1065,6 +1392,11 @@ class GutterDetector:
             left, right = selected
             geom = self._pair_geometry(left, right, roi_mask.shape[0])
             tag = "SHORT" if geom and geom.get("short") else "PAIR"
+            if geom is not None:
+                y_eval = int(roi_mask.shape[0] * getattr(config, "GUTTER_BLUE_EVAL_BOTTOM_RATIO", 0.92))
+                lx = self._marker_cx_at(left, y_eval)
+                rx = self._marker_cx_at(right, y_eval)
+                self._blue_last_pair_center = 0.5 * (lx + rx)
             if geom is None:
                 if overlay is not None:
                     _overlay_put_text(
@@ -1087,6 +1419,8 @@ class GutterDetector:
         angle_deg = float(geom.get("angle_deg", 0.0))
         if tag == "BLOB" and not getattr(config, "GUTTER_BLUE_BLOB_USE_ANGLE", False):
             angle_deg = 0.0
+        if getattr(config, "GUTTER_BLUE_ANGLE_FROM_CENTER", True) and geom.get("simple"):
+            angle_deg = float(geom.get("angle_deg", 0.0))
         if tag not in ("SINGLE", "BLOB"):
             lx_top = geom["lx_top"]
             lx_bottom = geom["lx_bottom"]
@@ -1118,9 +1452,21 @@ class GutterDetector:
 
         if overlay is not None:
             if tag not in ("SINGLE", "BLOB"):
+                lx_top = self._smooth_overlay_line("lx_top", lx_top)
+                lx_bottom = self._smooth_overlay_line("lx_bottom", lx_bottom)
+                rx_top = self._smooth_overlay_line("rx_top", rx_top)
+                rx_bottom = self._smooth_overlay_line("rx_bottom", rx_bottom)
                 cv2.line(overlay, (int(lx_top) + roi_left, y_top + roi_top), (int(lx_bottom) + roi_left, y_bottom + roi_top), (0, 255, 255), 3)
                 cv2.line(overlay, (int(rx_top) + roi_left, y_top + roi_top), (int(rx_bottom) + roi_left, y_bottom + roi_top), (0, 255, 255), 3)
+            center_top = self._smooth_overlay_line("center_top", center_top)
+            center_bottom = self._smooth_overlay_line("center_bottom", center_bottom)
             cv2.line(overlay, (int(center_top) + roi_left, y_top + roi_top), (int(center_bottom) + roi_left, y_bottom + roi_top), (0, 0, 255), 3)
+            # Green = camera center target; red dot should meet green circle when centered
+            cv2.line(overlay, (cx, self.roi_top), (cx, self.roi_bottom), (0, 255, 0), 2)
+            cb_x = int(round(center_bottom)) + roi_left
+            cb_y = y_bottom + roi_top
+            cv2.circle(overlay, (cb_x, cb_y), 7, (0, 0, 255), -1)
+            cv2.circle(overlay, (cx, cb_y), 9, (0, 255, 0), 2)
             _overlay_put_text(
                 overlay,
                 f"BLUE {tag} off={int(round(offset_px))}px angle={angle_deg:+.1f} w={gutter_width}px conf={confidence:.2f}",
@@ -1129,6 +1475,19 @@ class GutterDetector:
                 (0, 255, 255),
                 2,
             )
+            # Cache drawing geometry so HOLD can draw static lines on live frame
+            g = {
+                "y_top": y_top, "y_bottom": y_bottom,
+                "roi_left": roi_left, "roi_top": roi_top,
+                "cx": cx, "center_top": center_top, "center_bottom": center_bottom,
+                "cb_x": cb_x, "cb_y": cb_y, "tag": tag,
+            }
+            if tag not in ("SINGLE", "BLOB"):
+                g.update({
+                    "lx_top": lx_top, "lx_bottom": lx_bottom,
+                    "rx_top": rx_top, "rx_bottom": rx_bottom,
+                })
+            self._last_valid_overlay_geom = g
 
         state.update({
             "valid": True,
@@ -1248,7 +1607,9 @@ class GutterDetector:
             return state
 
         self._last_frame = frame
-        if getattr(config, "GUTTER_MODE", "blue") == "blue":
+        self._auto_exp_guard(frame)
+        mode = getattr(config, "GUTTER_MODE", "blue")
+        if mode in ("blue", "single"):
             self._fps_counter += 1
             if now - self._fps_timer >= 1.0:
                 self._actual_fps = self._fps_counter / (now - self._fps_timer)
@@ -1267,7 +1628,9 @@ class GutterDetector:
                 return cached
 
             scale = float(getattr(config, "GUTTER_DETECT_DOWNSCALE", 1.0))
-            if 0.2 <= scale < 1.0:
+            if mode == "single":
+                state = self._detect_single_line(frame)
+            elif 0.2 <= scale < 1.0:
                 small = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
                 state = self._detect_blue_marker(small, to_full_px=1.0 / scale)
             else:

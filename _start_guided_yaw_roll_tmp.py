@@ -29,9 +29,9 @@ def main():
     run(c, "pids=$(pgrep -f '^python3 -u test_gutter_fc_loop.py' || true); if [ -n \"$pids\" ]; then kill $pids; fi; fuser -k 8080/tcp 2>/dev/null || true")
     start = (
         f"cd /home && rm -f {LOG} && "
-        "nohup env OUTDOOR=1 CAMERA_EXPOSURE=5 CAMERA_GAIN=48 GUTTER_MODE=blue "
+        "nohup env OUTDOOR=1 GUTTER_MODE=single "
         "python3 -u test_gutter_fc_loop.py --device 23 --preview-port 8080 "
-        "--request-guided --armed-only "
+        "--armed-only "
         f">{LOG} 2>&1 </dev/null & echo started"
     )
     c.exec_command(start, timeout=3)

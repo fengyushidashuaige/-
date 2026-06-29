@@ -31,9 +31,13 @@ def _placeholder_jpg(w, h, q):
     return _encode_jpg(img, q)
 
 
-def build_flight_ctrl(state, vx, vy, yaw):
+def build_flight_ctrl(state, vx, vy, yaw, yaw_only=False, center_only=False):
     deadband = getattr(config, "OFFSET_DEADBAND_PX", 9)
-    ang_db = getattr(config, "ANGLE_DEADBAND_DEG", 3.0)
+    ang_db = (
+        getattr(config, "YAW_ONLY_ANGLE_DEADBAND_DEG", config.ANGLE_DEADBAND_DEG)
+        if yaw_only
+        else getattr(config, "ANGLE_DEADBAND_DEG", 3.0)
+    )
     off = float(state.get("offset_px", 0))
     ang = float(state.get("angle_deg", 0))
     valid = bool(state.get("valid"))
@@ -41,6 +45,31 @@ def build_flight_ctrl(state, vx, vy, yaw):
     if not valid:
         la, ya, arr, yar = "none", "none", 0, 0
         pos, lat, yaw_t = "NO GUTTER", "LAT: hold", "YAW: hold"
+    elif center_only:
+        la, arr, lat = "hold", 0, "YAW: off (center-only)"
+        pos = f"CENTER red line off={off:+.0f}px ({float(state.get('offset_cm', 0)):+.1f}cm)"
+        if abs(off) <= deadband:
+            ya, yar, yaw_t = "hold", 0, "CENTER: aligned"
+        elif off > 0:
+            ya, yar, yaw_t = "hold", 0, "CENTER: move RIGHT (vy>0)"
+        else:
+            ya, yar, yaw_t = "hold", 0, "CENTER: move LEFT (vy<0)"
+    elif yaw_only:
+        la, arr, lat = "hold", 0, "LAT: off (yaw-only)"
+        stage = str(state.get("align_stage", "") or "")
+        off_cm = float(state.get("offset_cm", 0) or 0)
+        active = bool(state.get("yaw_align_active", False))
+        if stage == "YAW_WAIT_CENTER":
+            pos = f"YAW blocked: off={off_cm:+.1f}cm and ang={abs(ang):.1f} deg too small"
+        else:
+            tag = "ACTIVE" if active else "hold (<6.5 deg)"
+            pos = f"YAW ang={ang:+.1f} deg {tag}"
+        if abs(ang) < ang_db:
+            ya, yar, yaw_t = "hold", 0, "YAW: aligned"
+        elif ang > 0:
+            ya, yar, yaw_t = "ccw", -1, "YAW: CCW (red line tilted right)"
+        else:
+            ya, yar, yaw_t = "cw", 1, "YAW: CW (red line tilted left)"
     elif abs(off) <= deadband:
         la, arr, pos, lat = "hold", 0, "GUTTER CENTERED", "LAT: hold"
         if abs(ang) < ang_db:
@@ -139,9 +168,13 @@ function yawHint(j){
 function refresh(){
  fetch('/state?_='+Date.now()).then(r=>r.json()).then(j=>{
   document.getElementById('h').innerHTML=
+   (j.yaw_only?'<span class="yaw">YAW-ONLY</span> ':
+   (j.center_only?'<span class="lat">CENTER-ONLY</span> ':
+   (!j.yaw_only&&!j.center_only?'<span class="yaw">DUAL-ALIGN</span> ':''))+
    '<span class="'+(j.valid?'ok':'bad')+'">'+(j.status||'')+'</span> '+
    'off='+Number(j.offset_px||0).toFixed(0)+'px / '+Number(j.offset_cm||0).toFixed(1)+'cm '+
-   'ang='+Number(j.angle_deg||0).toFixed(1)+'\u00b0 '+
+   'ang='+Number(j.angle_deg||0).toFixed(1)+'\u00b0'+
+   (j.yaw_only&&Number(j.filtered_angle_deg||0)!==0?' filt='+Number(j.filtered_angle_deg).toFixed(1)+'\u00b0':'')+' '+
    'w='+Number(j.gutter_width_px||0).toFixed(0)+'px '+
    'conf='+Number(j.confidence||0).toFixed(2)+' '+
    'cam='+Number(j.fps||0).toFixed(1)+' prev='+Number(j.preview_fps||0).toFixed(1);
@@ -168,7 +201,13 @@ function refresh(){
    else leftCls='ok';
   }
   var left=leftFresh&&leftCm>0?('<span class="'+leftCls+'">left='+leftCm.toFixed(0)+'cm prop~'+propCm.toFixed(0)+'cm</span>'):'left=--';
+  var fcLink=j.dry_run?'<span class="warn">PREVIEW-ONLY</span>':
+   (j.fc_sending?'<span class="ok">LIVE-FC \u2192\u53d1\u6307\u4ee4</span>':
+   (j.fc_live&&(j.fc_mode||'').toUpperCase().indexOf('GUIDED')<0?
+    '<span class="warn">LIVE \u7b49RC\u5207GUIDED</span>':
+   (j.fc_live?'<span class="warn">LIVE-FC \u7b49\u89e3\u9501</span>':'<span class="bad">NO-FC</span>')));
   document.getElementById('fc').innerHTML=
+   fcLink+' '+
    '<span class="'+(j.armed?'ok':'bad')+'">'+(j.armed?'ARMED':'DISARM')+'</span> '+
    'mode='+(j.fc_mode||'-')+' '+
    '<span class="bat">'+bat+'</span> '+rng+tgt+' '+rel+' '+left+
@@ -318,7 +357,13 @@ class GutterFlightPreview:
     def update(self, detector, state, vx, vy, yaw, extra=None):
         extra = extra or {}
         state = dict(state)
-        ctrl = build_flight_ctrl(state, vx, vy, yaw)
+        state["align_stage"] = extra.get("align_stage", state.get("align_stage", ""))
+        state["yaw_align_active"] = bool(extra.get("yaw_align_active", False))
+        ctrl = build_flight_ctrl(
+            state, vx, vy, yaw,
+            yaw_only=bool(extra.get("yaw_only", False)),
+            center_only=bool(extra.get("center_only", False)),
+        )
         state["fps"] = float(state.get("fps", detector.get_fps() if detector else 0.0))
         state["status"] = (
             "GUTTER FLICKER" if state.get("flicker")
@@ -353,6 +398,15 @@ class GutterFlightPreview:
             "left_tof_emergency_cm": float(extra.get("left_tof_emergency_cm", 50) or 50),
             "flight_reason": extra.get("reason", ""),
             "preview_fps": float(self._preview_fps_value),
+            "align_stage": extra.get("align_stage", ""),
+            "filtered_angle_deg": float(extra.get("filtered_angle_deg", 0.0) or 0.0),
+            "yaw_align_active": bool(extra.get("yaw_align_active", False)),
+            "dry_run": bool(extra.get("dry_run", False)),
+            "fc_live": bool(extra.get("fc_live", False)),
+            "fc_sending": bool(extra.get("fc_sending", False)),
+            "yaw_only": bool(extra.get("yaw_only", False)),
+            "filtered_angle_deg": float(extra.get("filtered_angle_deg", 0.0) or 0.0),
+            "yaw_align_active": bool(extra.get("yaw_align_active", False)),
         })
         with self.lock:
             self.latest_state = dict(state)
