@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 def load_dotenv(path: Path):
     if not path.is_file():
         return
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -50,13 +50,28 @@ def has_staged_changes() -> bool:
 
 
 def push_with_token(token: str):
-    url = git_output(["git", "remote", "get-url", "origin"])
+    import base64
+
     branch = git_output(["git", "branch", "--show-current"])
-    if not url.startswith("https://"):
-        run(["git", "push", "-u", "origin", branch])
-        return
-    auth_url = url.replace("https://", f"https://x-access-token:{token}@", 1)
-    run(["git", "push", auth_url, f"HEAD:{branch}"])
+    print(f"+ git push origin {branch}", flush=True)
+    basic = base64.b64encode(("x-access-token:" + token).encode()).decode()
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    proc = subprocess.run(
+        [
+            "git",
+            "-c", "credential.helper=",
+            "-c", f"http.extraHeader=Authorization: Basic {basic}",
+            "push",
+            "-u",
+            "origin",
+            branch,
+        ],
+        cwd=str(ROOT),
+        env=env,
+    )
+    if proc.returncode:
+        sys.exit(proc.returncode)
 
 
 def main():

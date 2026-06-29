@@ -14,6 +14,7 @@ ssh_key.pub
 # Local scratch / one-off deploy probes
 tmp/
 _probe_*.py
+_check_*.py
 
 # IDE / tooling
 .claude/
