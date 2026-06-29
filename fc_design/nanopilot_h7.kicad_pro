@@ -1,0 +1,304 @@
+{
+  "board": {
+    "3dviewports": [],
+    "design_settings": {
+      "defaults": {
+        "board_outline_line_width": 0.1,
+        "copper_line_width": 0.2,
+        "copper_text_size_h": 1.5,
+        "copper_text_size_v": 1.5,
+        "copper_text_thickness": 0.3,
+        "other_line_width": 0.15,
+        "silk_line_width": 0.15,
+        "silk_text_size_h": 1.0,
+        "silk_text_size_v": 1.0,
+        "silk_text_thickness": 0.15
+      },
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {
+        "min_copper_edge_clearance": 0.5,
+        "min_hole_to_hole": 0.5,
+        "min_silk_clearance": 0.15,
+        "min_track_width": 0.15,
+        "min_via_diameter": 0.6,
+        "solder_mask_to_copper_clearance": 0.05,
+        "use_height_for_length_calcs": true
+      },
+      "track_widths": [0.15, 0.2, 0.25, 0.3, 0.5, 1.0],
+      "tuning_pattern_settings": {},
+      "via_dimensions": [
+        {"diameter": 0.6, "drill": 0.3},
+        {"diameter": 0.8, "drill": 0.4},
+        {"diameter": 1.0, "drill": 0.6}
+      ]
+    },
+    "ipc2581": null,
+    "libraries": {
+      "pinned_footprint_libs": [],
+      "pinned_symbol_libs": []
+    },
+    "meta": {
+      "filename": "nanopilot_h7.kicad_pcb",
+      "version": 20230121
+    },
+    "net_settings": {
+      "classes": [
+        {
+          "bus_width": 12,
+          "clearance": 0.2,
+          "diff_pair_gap": 0.15,
+          "diff_pair_via_gap": 0.25,
+          "diff_pair_width": 0.25,
+          "line_style": 0,
+          "microvia_diameter": 0.3,
+          "microvia_drill": 0.1,
+          "name": "Default",
+          "pcb_color": "rgba(0, 0, 0, 0.000)",
+          "priority": 1,
+          "schematic_color": "rgba(0, 0, 0, 0.000)",
+          "track_width": 0.15,
+          "via_diameter": 0.6,
+          "via_drill": 0.3
+        },
+        {
+          "bus_width": 12,
+          "clearance": 0.3,
+          "diff_pair_gap": 0.25,
+          "diff_pair_via_gap": 0.25,
+          "diff_pair_width": 0.25,
+          "line_style": 0,
+          "microvia_diameter": 0.3,
+          "microvia_drill": 0.1,
+          "name": "Power",
+          "pcb_color": "rgba(0, 0, 0, 0.000)",
+          "priority": 0,
+          "schematic_color": "rgba(0, 0, 0, 0.000)",
+          "track_width": 0.5,
+          "via_diameter": 0.8,
+          "via_drill": 0.4
+        }
+      ],
+      "meta": {"version": 3},
+      "nets": []
+    },
+    "pcbplotparams": {
+      "checkerboard": false,
+      "copper_line_width": 0.1,
+      "create_gerber_job_file": true,
+      "disable_aperture_macros": false,
+      "drill_shape": 1,
+      "exclude_edge_layer": true,
+      "gerber_precision": 4.6,
+      "layers": "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,F.Paste,B.Paste,Edge.Cuts",
+      "line_width": 0.1,
+      "mirror": false,
+      "ng": true,
+      "output_directory": "gerber/",
+      "plot_all_layers": "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,F.Paste,B.Paste,Edge.Cuts",
+      "plot_board_outline": true,
+      "plot_board_silkscreen": true,
+      "plot_edge_cuts": true,
+      "plot_footprint_refs": true,
+      "plot_footprint_values": false,
+      "plot_pad_numbers": false,
+      "plot_silk_reference": true,
+      "plot_silk_value": false,
+      "popups": true,
+      "scale": 1,
+      "sketch_pads_on_fab_layers": false,
+      "subtract_mask_from_silk": false,
+      "use_aux_axis_origin": false,
+      "use_dashed_line": false,
+      "use_gerber_advanced_attributes": true,
+      "use_gerber_extensions": true,
+      "use_gerber_x2_attributes": true
+    }
+  },
+  "boards": [],
+  "cvpcb": {
+    "equivalence_files": []
+  },
+  "erc": {
+    "erc_exclusions": [],
+    "meta": {"version": 0},
+    "pin_map": [
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2],
+      [0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 0, 2],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2],
+      [0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 2],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2],
+      [0, 2, 0, 2, 0, 0, 1, 0, 2, 0, 0, 2],
+      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2],
+      [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2],
+      [2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2]
+    ],
+    "rule_severities": {
+      "bus_definition_conflict": "error",
+      "bus_entry_needed": "error",
+      "bus_label_syntax": "error",
+      "bus_to_bus_conflict": "error",
+      "bus_to_net_conflict": "error",
+      "conflicting_netnames": "warning",
+      "different_unit_footprint": "error",
+      "different_unit_net": "error",
+      "duplicate_reference": "error",
+      "duplicate_sheet_names": "error",
+      "endpoint_off_grid": "warning",
+      "extra_units": "error",
+      "global_label_dangling": "warning",
+      "hier_label_mismatch": "error",
+      "label_dangling": "warning",
+      "lib_symbol_issues": "warning",
+      "missing_bidi_pin": "warning",
+      "missing_input_pin": "warning",
+      "missing_power_pin": "warning",
+      "missing_unit": "warning",
+      "multiple_net_names": "warning",
+      "net_not_bus_member": "warning",
+      "no_connect_connected": "warning",
+      "no_connect_dangling": "warning",
+      "pin_not_connected": "error",
+      "pin_not_driven": "error",
+      "pin_to_pin": "warning",
+      "power_pin_not_driven": "error",
+      "similar_labels": "warning",
+      "simulation_model_issue": "warning",
+      "unannotated": "error",
+      "unit_value_mismatch": "error",
+      "unresolved_variable": "error",
+      "wire_dangling": "warning"
+    }
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "nanopilot_h7.kicad_pro",
+    "version": 20230121
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.25,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.25,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 0.8,
+        "via_drill": 0.4
+      }
+    ],
+    "meta": {"version": 3},
+    "nets": []
+  },
+  "pcbnew": {
+    "last_paths": {
+      "gencad": "",
+      "idf": "",
+      "netlist": "",
+      "plot": "gerber/",
+      "pos_files": "",
+      "specctra_dsn": "",
+      "step": "",
+      "svg": "",
+      "vrml": ""
+    },
+    "page_layout_descr_file": ""
+  },
+  "schematic": {
+    "annotate_start_num": 0,
+    "bom_export_filename": "",
+    "bom_fmt_presets": [],
+    "bom_fmt_selected": "",
+    "bom_presets": {},
+    "drawing": {
+      "dashed_lines_dash_length_ratio": 12,
+      "dashed_lines_gap_length_ratio": 3,
+      "default_line_thickness": 0.15,
+      "default_text_size": 1.5,
+      "field_names": [],
+      "intersheets_ref_own_page": false,
+      "intersheets_ref_prefix": "",
+      "intersheets_ref_short": false,
+      "intersheets_ref_show": false,
+      "intersheets_ref_suffix": "",
+      "junction_size_choice": 3,
+      "label_size_ratio": 1,
+      "operating_point_overlay_i_angle_degree": 0,
+      "operating_point_overlay_v_angle_degree": 0,
+      "overbar_offset_ratio": 1.5,
+      "pin_symbol_size": 0,
+      "show_pin_electrical_type_names": false,
+      "text_offset_ratio": 1.0
+    },
+    "erc_exclusions": [],
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "meta": {"version": 20230121},
+    "net_format_name": "",
+    "page_layout_descr_file": "",
+    "plot": {
+      "current_plotter": 0,
+      "dashed_lines_dash_length_ratio": 12,
+      "dashed_lines_gap_length_ratio": 3,
+      "default_line_thickness": 0.15,
+      "default_text_size": 1.5,
+      "h_p_gl_pages_current": 0,
+      "h_p_gl_paper_size": 0,
+      "h_p_gl_pen_number": 0,
+      "h_p_gl_pen_overlay": 0,
+      "intersheets_ref_own_page": false,
+      "intersheets_ref_prefix": "",
+      "intersheets_ref_short": false,
+      "intersheets_ref_show": false,
+      "intersheets_ref_suffix": "",
+      "junction_size_choice": 3,
+      "output_directory": "",
+      "page_size_choice": 0,
+      "pin_symbol_size": 0,
+      "plot_drawing_sheet": true,
+      "plot_frame_ref": false,
+      "svg_use_bleed": false,
+      "text_orientation_choice": 0
+    },
+    "subpart_first_id": 65,
+    "subpart_id_separator": 0
+  },
+  "sheets": [
+    [
+      "8b1b74f2-5142-484c-9aca-827ef6c7ed78",
+      ""
+    ]
+  ],
+  "text_variables": {}
+}

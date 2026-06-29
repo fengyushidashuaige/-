@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets / keys
+ssh_key
+ssh_key.pub
+*.pem
+.env
+
+# Local scratch / one-off deploy probes
+tmp/
+_probe_*.py
+
+# IDE / tooling
+.claude/
+.cursor/
+.vscode/
+*.swp
+
+# Unrelated local files
+b64_data.txt
+article_extract.txt
+乌梢蛇*.txt
+
+# Build artifacts
+*.o
+*.so
+*.exe
+
+# Test captures / large binaries (keep code only)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.avi
+*.mp4
+*.tar
+*.docx
+wheels/
+_code.tar
