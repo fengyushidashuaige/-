@@ -31,20 +31,21 @@ def load_dotenv(path: Path):
 
 def run(cmd, check=True):
     print("+", " ".join(cmd), flush=True)
-    proc = subprocess.run(cmd, cwd=ROOT)
+    proc = subprocess.run(cmd, cwd=str(ROOT))
     if check and proc.returncode:
         sys.exit(proc.returncode)
     return proc.returncode
 
 
 def git_output(cmd):
-    return subprocess.check_output(cmd, cwd=ROOT, text=True).strip()
+    out = subprocess.check_output(cmd, cwd=str(ROOT), universal_newlines=True)
+    return out.strip()
 
 
 def has_staged_changes() -> bool:
     return subprocess.run(
         ["git", "diff", "--cached", "--quiet"],
-        cwd=ROOT,
+        cwd=str(ROOT),
     ).returncode != 0
 
 
