@@ -43,3 +43,18 @@ article_extract.txt
 *.docx
 wheels/
 _code.tar
+
+# 2026-08-19 整理:草稿脚本与大数据/模型不进库
+_*.py
+_*.sh
+flight_session_*.log
+*.zip
+*.pt
+old_3588_code/
+seg_gutter/
+pulled_logs/
+shadow_frames/
+focus_probe/
+models_cults3d/
+px4_logs/
+logs/

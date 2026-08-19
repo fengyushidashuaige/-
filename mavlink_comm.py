@@ -7,9 +7,8 @@ from pymavlink import mavutil
 import config
 
 
-# Ignore position, acceleration, and yaw; use vx/vy plus yaw_rate.
-# When FC_ALTITUDE_HOLD: also ignore vz so ArduPilot keeps height (baro+RFND).
-VELOCITY_YAWRATE_TYPEMASK = 0b0101_1100_0111
+# Ignore pos + vz + accel + yaw angle; use vx/vy + yaw_rate (FC holds height when vz ignored).
+VELOCITY_YAWRATE_TYPEMASK = 0b0101_1110_0111
 VELOCITY_VZ_IGNORE_BIT = 0b100000
 
 
@@ -59,6 +58,7 @@ class MAVLinkComm:
             try:
                 self._request_servo_stream()
                 self._request_rangefinder_stream()
+                self._request_battery_stream()
             except Exception as e:
                 print(f"[MAVLINK] Stream setup skipped: {e}")
 
@@ -144,6 +144,10 @@ class MAVLinkComm:
     def set_guided_mode(self) -> bool:
         return self.set_mode("GUIDED")
 
+    def request_guided(self) -> bool:
+        """Alias for set_guided_mode (legacy callers)."""
+        return self.set_guided_mode()
+
     def set_guided_nogps_mode(self) -> bool:
         return self.set_mode("GUIDED_NOGPS")
 
@@ -191,6 +195,26 @@ class MAVLinkComm:
             50000,  # 20 Hz
             0, 0, 0, 0, 0,
         )
+
+    def _request_battery_stream(self):
+        if self.mav is None:
+            return
+        for msg_id, hz in (
+            (mavutil.mavlink.MAVLINK_MSG_ID_SYS_STATUS, 500000),
+            (mavutil.mavlink.MAVLINK_MSG_ID_BATTERY_STATUS, 500000),
+        ):
+            try:
+                self.mav.mav.command_long_send(
+                    self.mav.target_system,
+                    self.mav.target_component,
+                    mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL,
+                    0,
+                    msg_id,
+                    hz,
+                    0, 0, 0, 0, 0,
+                )
+            except Exception:
+                pass
 
     def _request_rangefinder_stream(self):
         if self.mav is None:

@@ -1,0 +1,922 @@
+==== FLIGHT_START 20260713_094826 ====
+[6310] [LOST] 未检测到水槽 (62ms)
+[6320] [CTRL] Offset=-122.7mm Angle=+9.7° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=62ms
+[FPS: 14.5]
+[6330] [CTRL] Offset=-387.3mm Angle=+6.2° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.006 Time=63ms
+[6340] [CTRL] Offset=-157.4mm Angle=+19.0° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=70ms
+[FPS: 13.9]
+[6350] [CTRL] Offset=-202.6mm Angle=+6.5° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.006 Time=69ms
+[6360] [CTRL] Offset=-112.1mm Angle=+20.4° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=65ms
+[6370] [CTRL] Offset=-110.0mm Angle=+8.6° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.008 Time=63ms
+[FPS: 14.5]
+[6380] [CTRL] Offset=-112.0mm Angle=+8.0° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=64ms
+[6390] [CTRL] Offset=-221.1mm Angle=+5.7° Conf=0.50 vx=+0.01 vy=-0.02 yaw=-0.014 Time=52ms
+[6400] [CTRL] Offset=-147.4mm Angle=+19.1° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=62ms
+[FPS: 14.3]
+[6410] [CTRL] Offset=-475.7mm Angle=+6.9° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.006 Time=61ms
+[6420] [CTRL] Offset=-529.2mm Angle=+7.4° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.006 Time=67ms
+[6430] [LOST] 未检测到水槽 (66ms)
+[FPS: 13.7]
+[6440] [LOST] 未检测到水槽 (66ms)
+[6450] [LOST] 未检测到水槽 (66ms)
+[6460] [LOST] 未检测到水槽 (67ms)
+[FPS: 13.3]
+[6470] [LOST] 未检测到水槽 (66ms)
+[6480] [LOST] 未检测到水槽 (67ms)
+[FPS: 13.3]
+[6490] [LOST] 未检测到水槽 (66ms)
+[6500] [LOST] 未检测到水槽 (66ms)
+[6510] [LOST] 未检测到水槽 (66ms)
+[FPS: 13.3]
+[6520] [LOST] 未检测到水槽 (66ms)
+[6530] [LOST] 未检测到水槽 (66ms)
+[6540] [LOST] 未检测到水槽 (66ms)
+[FPS: 13.3]
+[6550] [LOST] 未检测到水槽 (67ms)
+[6560] [LOST] 未检测到水槽 (67ms)
+[6570] [LOST] 未检测到水槽 (69ms)
+[FPS: 13.2]
+[6580] [LOST] 未检测到水槽 (52ms)
+[6590] [LOST] 未检测到水槽 (68ms)
+[FPS: 12.6]
+[6600] [LOST] 未检测到水槽 (69ms)
+[6610] [LOST] 未检测到水槽 (29ms)
+[6620] [LOST] 未检测到水槽 (69ms)
+[FPS: 12.9]
+[6630] [LOST] 未检测到水槽 (73ms)
+[6640] [LOST] 未检测到水槽 (71ms)
+[FPS: 12.6]
+[6650] [LOST] 未检测到水槽 (70ms)
+[6660] [LOST] 未检测到水槽 (73ms)
+[6670] [LOST] 未检测到水槽 (68ms)
+[FPS: 12.6]
+[6680] [LOST] 未检测到水槽 (71ms)
+[6690] [LOST] 未检测到水槽 (70ms)
+[FPS: 11.9]
+[6700] [LOST] 未检测到水槽 (68ms)
+[6710] [LOST] 未检测到水槽 (68ms)
+[6720] [LOST] 未检测到水槽 (68ms)
+[FPS: 13.0]
+[6730] [LOST] 未检测到水槽 (68ms)
+[6740] [LOST] 未检测到水槽 (67ms)
+[6750] [LOST] 未检测到水槽 (68ms)
+[FPS: 13.1]
+[6760] [LOST] 未检测到水槽 (67ms)
+[6770] [LOST] 未检测到水槽 (70ms)
+[FPS: 12.9]
+[6780] [LOST] 未检测到水槽 (69ms)
+[6790] [LOST] 未检测到水槽 (68ms)
+[6800] [LOST] 未检测到水槽 (72ms)
+[FPS: 12.8]
+[6810] [LOST] 未检测到水槽 (76ms)
+[6820] [LOST] 未检测到水槽 (71ms)
+[6830] [LOST] 未检测到水槽 (65ms)
+[FPS: 12.6]
+[6840] [LOST] 未检测到水槽 (64ms)
+[6850] [LOST] 未检测到水槽 (64ms)
+[FPS: 13.6]
+[6860] [LOST] 未检测到水槽 (71ms)
+[6870] [CTRL] Offset=+101.9mm Angle=+0.1° Conf=0.35 vx=+0.00 vy=+0.01 yaw=+0.000 Time=68ms
+[6880] [LOST] 未检测到水槽 (64ms)
+[FPS: 13.5]
+[6890] [CTRL] Offset=+127.0mm Angle=+0.0° Conf=0.35 vx=+0.00 vy=+0.01 yaw=+0.000 Time=67ms
+[6900] [LOST] 未检测到水槽 (64ms)
+[6910] [LOST] 未检测到水槽 (63ms)
+[FPS: 12.9]
+[6920] [LOST] 未检测到水槽 (64ms)
+[6930] [LOST] 未检测到水槽 (63ms)
+[FPS: 13.8]
+[6940] [CTRL] Offset=+21.9mm Angle=+1.8° Conf=0.73 vx=+0.01 vy=-0.02 yaw=+0.000 Time=43ms
+[6950] [CTRL] Offset=+25.7mm Angle=+7.2° Conf=0.56 vx=+0.03 vy=+0.05 yaw=+0.000 Time=44ms
+[6960] [CTRL] Offset=+46.3mm Angle=+6.0° Conf=0.73 vx=+0.06 vy=+0.09 yaw=-0.018 Time=46ms
+[6970] [CTRL] Offset=+71.3mm Angle=+10.9° Conf=0.82 vx=+0.05 vy=+0.12 yaw=-0.061 Time=46ms
+[FPS: 15.1]
+[6980] [CTRL] Offset=+77.0mm Angle=+7.0° Conf=0.85 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[6990] [CTRL] Offset=+22.2mm Angle=-5.7° Conf=0.76 vx=+0.05 vy=+0.11 yaw=+0.000 Time=44ms
+[7000] [CTRL] Offset=+17.3mm Angle=-6.8° Conf=0.83 vx=+0.06 vy=+0.00 yaw=+0.070 Time=44ms
+[FPS: 15.0]
+[7010] [CTRL] Offset=+17.6mm Angle=-8.8° Conf=0.85 vx=+0.06 vy=+0.00 yaw=+0.080 Time=45ms
+[7020] [CTRL] Offset=+17.8mm Angle=-9.5° Conf=0.92 vx=+0.06 vy=+0.08 yaw=+0.067 Time=44ms
+[7030] [CTRL] Offset=-6.3mm Angle=-14.1° Conf=0.90 vx=+0.06 vy=+0.00 yaw=+0.102 Time=44ms
+[FPS: 15.0]
+[7040] [CTRL] Offset=-18.3mm Angle=-14.9° Conf=0.92 vx=+0.02 vy=+0.00 yaw=+0.120 Time=47ms
+[7050] [CTRL] Offset=-18.3mm Angle=-16.7° Conf=0.89 vx=+0.02 vy=+0.00 yaw=+0.120 Time=43ms
+[7060] [CTRL] Offset=-18.4mm Angle=-14.8° Conf=0.89 vx=+0.02 vy=+0.00 yaw=+0.120 Time=44ms
+[FPS: 15.0]
+[7070] [CTRL] Offset=-13.3mm Angle=-10.2° Conf=0.78 vx=+0.02 vy=+0.00 yaw=+0.117 Time=47ms
+[7080] [CTRL] Offset=+8.5mm Angle=-5.4° Conf=0.91 vx=+0.05 vy=+0.00 yaw=+0.072 Time=46ms
+[7090] [CTRL] Offset=+24.8mm Angle=-2.1° Conf=0.70 vx=+0.06 vy=+0.05 yaw=+0.000 Time=48ms
+[FPS: 15.0]
+[7100] [CTRL] Offset=+39.7mm Angle=+0.3° Conf=0.86 vx=+0.06 vy=+0.10 yaw=+0.000 Time=38ms
+[7110] [CTRL] Offset=+48.1mm Angle=+2.1° Conf=0.88 vx=+0.06 vy=+0.10 yaw=+0.000 Time=49ms
+[7120] [CTRL] Offset=+54.3mm Angle=+3.3° Conf=0.91 vx=+0.06 vy=+0.10 yaw=+0.000 Time=47ms
+[FPS: 15.0]
+[7130] [CTRL] Offset=+51.0mm Angle=+3.8° Conf=0.90 vx=+0.06 vy=+0.10 yaw=+0.000 Time=46ms
+[7140] [CTRL] Offset=+51.2mm Angle=+2.9° Conf=0.90 vx=+0.06 vy=+0.10 yaw=+0.000 Time=46ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[7150] [CTRL] Offset=+41.2mm Angle=-1.3° Conf=0.88 vx=+0.06 vy=+0.10 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[7160] [CTRL] Offset=+21.2mm Angle=-3.9° Conf=0.92 vx=+0.06 vy=+0.10 yaw=+0.000 Time=46ms
+[7170] [CTRL] Offset=-14.8mm Angle=-11.5° Conf=0.89 vx=+0.06 vy=+0.00 yaw=+0.096 Time=49ms
+[7180] [CTRL] Offset=-55.1mm Angle=-13.1° Conf=0.89 vx=+0.06 vy=-0.06 yaw=+0.102 Time=46ms
+[FPS: 15.0]
+[7190] [CTRL] Offset=-57.0mm Angle=-9.9° Conf=0.93 vx=+0.06 vy=-0.06 yaw=+0.102 Time=46ms
+[7200] [CTRL] Offset=-42.9mm Angle=-3.6° Conf=0.84 vx=+0.06 vy=-0.10 yaw=+0.030 Time=46ms
+[7210] [CTRL] Offset=-11.4mm Angle=+2.4° Conf=0.91 vx=+0.06 vy=-0.02 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[7220] [CTRL] Offset=+11.7mm Angle=+5.7° Conf=0.83 vx=+0.06 vy=+0.00 yaw=-0.055 Time=49ms
+[7230] [CTRL] Offset=+27.7mm Angle=+9.5° Conf=0.89 vx=+0.06 vy=+0.08 yaw=-0.053 Time=48ms
+[7240] [CTRL] Offset=+66.9mm Angle=+16.0° Conf=0.88 vx=+0.05 vy=+0.07 yaw=-0.120 Time=46ms
+[FPS: 15.0]
+[7250] [CTRL] Offset=+90.8mm Angle=+18.0° Conf=0.86 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[7260] [CTRL] Offset=+130.2mm Angle=+6.6° Conf=0.74 vx=+0.02 vy=+0.10 yaw=-0.063 Time=47ms
+[7270] [CTRL] Offset=+114.3mm Angle=+16.4° Conf=0.67 vx=+0.02 vy=+0.07 yaw=-0.063 Time=49ms
+[FPS: 15.0]
+[7280] [CTRL] Offset=+16.4mm Angle=-21.8° Conf=0.93 vx=+0.02 vy=+0.05 yaw=+0.069 Time=109ms
+[7290] [CTRL] Offset=-78.7mm Angle=-27.9° Conf=0.92 vx=+0.02 vy=-0.07 yaw=+0.120 Time=51ms
+[7300] [CTRL] Offset=-68.8mm Angle=-29.9° Conf=0.90 vx=+0.02 vy=-0.07 yaw=+0.120 Time=51ms
+[FPS: 14.7]
+[7310] [CTRL] Offset=-52.2mm Angle=-19.8° Conf=0.75 vx=+0.02 vy=-0.04 yaw=+0.096 Time=52ms
+[7320] [CTRL] Offset=+62.6mm Angle=+26.2° Conf=0.84 vx=+0.02 vy=+0.05 yaw=-0.094 Time=50ms
+[7330] [CTRL] Offset=+76.4mm Angle=+12.5° Conf=0.73 vx=+0.02 vy=+0.06 yaw=-0.109 Time=49ms
+[FPS: 14.8]
+[7340] [CTRL] Offset=+21.8mm Angle=-5.6° Conf=0.86 vx=+0.04 vy=+0.12 yaw=+0.000 Time=49ms
+[7350] [CTRL] Offset=-24.3mm Angle=-19.3° Conf=0.89 vx=+0.02 vy=-0.07 yaw=+0.120 Time=49ms
+[7360] [CTRL] Offset=+1.3mm Angle=+0.7° Conf=0.84 vx=+0.05 vy=+0.00 yaw=+0.048 Time=47ms
+[FPS: 15.1]
+[7370] [CTRL] Offset=-31.2mm Angle=-9.7° Conf=0.89 vx=+0.06 vy=-0.08 yaw=+0.019 Time=47ms
+[7380] [CTRL] Offset=-48.5mm Angle=-8.6° Conf=0.88 vx=+0.06 vy=-0.06 yaw=+0.102 Time=47ms
+[7390] [CTRL] Offset=-24.1mm Angle=-1.1° Conf=0.82 vx=+0.06 vy=-0.10 yaw=+0.000 Time=49ms
+[FPS: 15.0]
+[7400] [CTRL] Offset=-6.5mm Angle=+5.1° Conf=0.82 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[7410] [CTRL] Offset=+27.4mm Angle=+13.1° Conf=0.85 vx=+0.06 vy=+0.05 yaw=-0.102 Time=48ms
+[7420] [CTRL] Offset=+33.7mm Angle=+7.1° Conf=0.79 vx=+0.06 vy=+0.10 yaw=-0.047 Time=48ms
+[FPS: 15.1]
+[7430] [CTRL] Offset=+40.7mm Angle=+6.8° Conf=0.74 vx=+0.06 vy=+0.09 yaw=-0.039 Time=47ms
+[7440] [CTRL] Offset=+31.7mm Angle=+2.1° Conf=0.87 vx=+0.06 vy=+0.10 yaw=+0.000 Time=47ms
+[7450] [CTRL] Offset=-32.6mm Angle=-15.0° Conf=0.93 vx=+0.06 vy=-0.03 yaw=+0.060 Time=46ms
+[FPS: 15.0]
+[7460] [CTRL] Offset=-71.5mm Angle=-18.4° Conf=0.94 vx=+0.02 vy=-0.07 yaw=+0.120 Time=47ms
+[7470] [CTRL] Offset=-90.3mm Angle=-14.9° Conf=0.88 vx=+0.02 vy=-0.07 yaw=+0.120 Time=49ms
+[7480] [CTRL] Offset=-93.0mm Angle=-10.9° Conf=0.91 vx=+0.02 vy=-0.07 yaw=+0.120 Time=48ms
+[FPS: 15.0]
+[7490] [CTRL] Offset=-35.0mm Angle=+9.5° Conf=0.79 vx=+0.03 vy=-0.12 yaw=+0.000 Time=49ms
+[7500] [CTRL] Offset=+42.6mm Angle=+19.1° Conf=0.82 vx=+0.02 vy=+0.05 yaw=-0.120 Time=47ms
+[7510] [CTRL] Offset=+98.8mm Angle=+27.7° Conf=0.86 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[FPS: 15.0]
+[7520] [CTRL] Offset=+81.9mm Angle=+23.5° Conf=0.74 vx=+0.02 vy=+0.06 yaw=-0.111 Time=48ms
+[7530] [CTRL] Offset=+88.5mm Angle=+20.6° Conf=0.81 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[7540] [CTRL] Offset=+43.0mm Angle=-0.7° Conf=0.60 vx=+0.02 vy=+0.09 yaw=-0.013 Time=48ms
+[FPS: 15.0]
+[7550] [CTRL] Offset=-64.4mm Angle=-36.9° Conf=0.92 vx=+0.02 vy=-0.07 yaw=+0.120 Time=48ms
+[7560] [CTRL] Offset=-142.2mm Angle=-30.3° Conf=0.89 vx=+0.02 vy=-0.07 yaw=+0.120 Time=49ms
+[7570] [CTRL] Offset=-142.5mm Angle=-27.8° Conf=0.88 vx=+0.02 vy=-0.07 yaw=+0.120 Time=49ms
+[FPS: 15.0]
+[7580] [CTRL] Offset=-84.7mm Angle=-23.3° Conf=0.91 vx=+0.02 vy=-0.07 yaw=+0.120 Time=50ms
+[7590] [CTRL] Offset=-9.0mm Angle=+19.0° Conf=0.81 vx=+0.03 vy=-0.06 yaw=-0.021 Time=50ms
+[7600] [CTRL] Offset=+19.5mm Angle=+7.9° Conf=0.61 vx=+0.02 vy=+0.03 yaw=-0.091 Time=48ms
+[FPS: 15.0]
+[7610] [CTRL] Offset=-6.1mm Angle=+0.9° Conf=0.81 vx=+0.03 vy=+0.00 yaw=-0.066 Time=49ms
+[7620] [CTRL] Offset=-28.7mm Angle=-9.4° Conf=0.75 vx=+0.02 vy=-0.08 yaw=+0.068 Time=50ms
+[7630] [CTRL] Offset=-37.8mm Angle=-1.5° Conf=0.73 vx=+0.03 vy=-0.11 yaw=+0.000 Time=49ms
+[FPS: 14.9]
+[7640] [CTRL] Offset=+7.7mm Angle=+16.8° Conf=0.82 vx=+0.06 vy=-0.02 yaw=-0.019 Time=50ms
+[7650] [CTRL] Offset=+26.1mm Angle=+12.1° Conf=0.76 vx=+0.06 vy=+0.02 yaw=-0.096 Time=48ms
+[7660] [CTRL] Offset=+5.6mm Angle=+2.2° Conf=0.64 vx=+0.06 vy=+0.00 yaw=-0.043 Time=48ms
+[7670] [CTRL] Offset=-92.7mm Angle=-29.3° Conf=0.92 vx=+0.02 vy=-0.07 yaw=+0.120 Time=50ms
+[FPS: 15.1]
+[7680] [CTRL] Offset=-93.5mm Angle=-15.7° Conf=0.85 vx=+0.02 vy=-0.07 yaw=+0.120 Time=50ms
+[7690] [CTRL] Offset=-25.7mm Angle=+15.4° Conf=0.83 vx=+0.03 vy=-0.07 yaw=+0.065 Time=52ms
+[FPS: 14.1]
+[7700] [CTRL] Offset=+23.3mm Angle=+32.8° Conf=0.86 vx=+0.03 vy=+0.00 yaw=+0.088 Time=49ms
+[7710] [CTRL] Offset=+7.5mm Angle=+28.6° Conf=0.88 vx=+0.03 vy=+0.07 yaw=+0.105 Time=49ms
+[7720] [CTRL] Offset=-108.7mm Angle=-1.2° Conf=0.84 vx=+0.02 vy=-0.12 yaw=+0.004 Time=49ms
+[FPS: 15.0]
+[7730] [CTRL] Offset=-13.3mm Angle=+32.3° Conf=0.92 vx=+0.02 vy=-0.04 yaw=-0.120 Time=50ms
+[7740] [CTRL] Offset=+99.3mm Angle=+39.2° Conf=0.86 vx=+0.02 vy=+0.07 yaw=-0.120 Time=50ms
+[7750] [CTRL] Offset=+111.7mm Angle=+34.3° Conf=0.86 vx=+0.02 vy=+0.07 yaw=-0.120 Time=49ms
+[7760] [CTRL] Offset=+106.0mm Angle=+29.2° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.115 Time=49ms
+[FPS: 15.0]
+[7770] [CTRL] Offset=+63.5mm Angle=+16.8° Conf=0.76 vx=+0.02 vy=+0.06 yaw=-0.114 Time=49ms
+[7780] [CTRL] Offset=-39.4mm Angle=-25.2° Conf=0.50 vx=+0.01 vy=-0.02 yaw=+0.000 Time=48ms
+[7790] [CTRL] Offset=-37.9mm Angle=-21.9° Conf=0.61 vx=+0.02 vy=-0.08 yaw=+0.000 Time=51ms
+[FPS: 15.0]
+[7800] [CTRL] Offset=+18.6mm Angle=+3.7° Conf=0.50 vx=+0.01 vy=+0.00 yaw=+0.000 Time=51ms
+[7810] [CTRL] Offset=+20.4mm Angle=+5.7° Conf=0.50 vx=+0.06 vy=+0.02 yaw=-0.024 Time=45ms
+[7820] [CTRL] Offset=+20.0mm Angle=+2.8° Conf=0.50 vx=+0.06 vy=+0.05 yaw=+0.000 Time=50ms
+[FPS: 14.5]
+[7830] [CTRL] Offset=+21.7mm Angle=+5.2° Conf=0.53 vx=+0.06 vy=+0.04 yaw=-0.021 Time=51ms
+[7840] [CTRL] Offset=+17.6mm Angle=+2.1° Conf=0.66 vx=+0.06 vy=+0.00 yaw=+0.000 Time=51ms
+[7850] [CTRL] Offset=+37.1mm Angle=+9.0° Conf=0.71 vx=+0.06 vy=+0.09 yaw=-0.045 Time=51ms
+[FPS: 15.0]
+[7860] [CTRL] Offset=+45.3mm Angle=+5.8° Conf=0.79 vx=+0.06 vy=+0.10 yaw=-0.038 Time=47ms
+[7870] [CTRL] Offset=+0.4mm Angle=-12.1° Conf=0.83 vx=+0.06 vy=+0.00 yaw=+0.039 Time=46ms
+[7880] [CTRL] Offset=+2.5mm Angle=-7.0° Conf=0.78 vx=+0.06 vy=+0.00 yaw=+0.077 Time=53ms
+[FPS: 15.0]
+[7890] [CTRL] Offset=+15.6mm Angle=+5.9° Conf=0.72 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[7900] [CTRL] Offset=+35.4mm Angle=+14.6° Conf=0.83 vx=+0.03 vy=+0.07 yaw=-0.120 Time=48ms
+[7910] [CTRL] Offset=+5.7mm Angle=-16.7° Conf=0.78 vx=+0.04 vy=+0.04 yaw=+0.022 Time=53ms
+[FPS: 15.0]
+[7920] [CTRL] Offset=-29.3mm Angle=-27.1° Conf=0.83 vx=+0.02 vy=-0.07 yaw=+0.120 Time=48ms
+[7930] [CTRL] Offset=-78.2mm Angle=-25.2° Conf=0.83 vx=+0.02 vy=-0.07 yaw=+0.120 Time=47ms
+[7940] [CTRL] Offset=-19.4mm Angle=+10.3° Conf=0.73 vx=+0.03 vy=-0.03 yaw=+0.046 Time=47ms
+[FPS: 15.1]
+[7950] [CTRL] Offset=+61.3mm Angle=+24.5° Conf=0.84 vx=+0.02 vy=+0.07 yaw=-0.120 Time=49ms
+[7960] [CTRL] Offset=+98.0mm Angle=+31.0° Conf=0.83 vx=+0.02 vy=+0.07 yaw=-0.120 Time=49ms
+[7970] [CTRL] Offset=+3.6mm Angle=-4.8° Conf=0.86 vx=+0.04 vy=+0.00 yaw=-0.036 Time=56ms
+[FPS: 14.9]
+[7980] [CTRL] Offset=-109.1mm Angle=-31.7° Conf=0.93 vx=+0.02 vy=-0.07 yaw=+0.120 Time=50ms
+[7990] [CTRL] Offset=-140.2mm Angle=-32.2° Conf=0.85 vx=+0.02 vy=-0.07 yaw=+0.120 Time=49ms
+[8000] [CTRL] Offset=-146.3mm Angle=-19.8° Conf=0.89 vx=+0.02 vy=-0.07 yaw=+0.120 Time=49ms
+[FPS: 15.1]
+[8010] [CTRL] Offset=-148.3mm Angle=-0.5° Conf=0.81 vx=+0.02 vy=-0.12 yaw=+0.000 Time=51ms
+[8020] [CTRL] Offset=-100.6mm Angle=-18.6° Conf=0.87 vx=+0.02 vy=-0.09 yaw=+0.039 Time=48ms
+[8030] [CTRL] Offset=+94.7mm Angle=+34.2° Conf=0.87 vx=+0.02 vy=+0.08 yaw=+0.056 Time=48ms
+[FPS: 15.0]
+[8040] [CTRL] Offset=+148.7mm Angle=+30.6° Conf=0.66 vx=+0.02 vy=+0.10 yaw=+0.046 Time=48ms
+[8050] [CTRL] Offset=+137.7mm Angle=+19.0° Conf=0.87 vx=+0.02 vy=+0.12 yaw=+0.056 Time=49ms
+[8060] [CTRL] Offset=+149.1mm Angle=+26.9° Conf=0.83 vx=+0.02 vy=+0.12 yaw=+0.056 Time=56ms
+[FPS: 15.0]
+[8070] [CTRL] Offset=+152.2mm Angle=+17.5° Conf=0.65 vx=+0.02 vy=+0.10 yaw=+0.045 Time=48ms
+[GUIDED] 警告: 飞控实际模式=STABILIZE，重置状态
+[8080] [CTRL] Offset=+152.8mm Angle=+13.9° Conf=0.76 vx=+0.02 vy=+0.06 yaw=-0.087 Time=48ms
+[8090] [CTRL] Offset=+136.1mm Angle=+2.1° Conf=0.62 vx=+0.02 vy=+0.06 yaw=-0.060 Time=48ms
+[FPS: 15.0]
+[8100] [CTRL] Offset=+141.8mm Angle=+35.7° Conf=0.67 vx=+0.02 vy=+0.06 yaw=-0.101 Time=49ms
+[8110] [CTRL] Offset=+146.5mm Angle=+15.4° Conf=0.78 vx=+0.02 vy=+0.06 yaw=-0.095 Time=48ms
+[8120] [CTRL] Offset=+79.6mm Angle=+30.7° Conf=0.90 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[8130] [CTRL] Offset=+43.4mm Angle=+28.5° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.116 Time=47ms
+[8140] [CTRL] Offset=+38.0mm Angle=+28.0° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.116 Time=46ms
+[8150] [CTRL] Offset=+39.8mm Angle=+29.1° Conf=0.81 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[8160] [CTRL] Offset=+44.6mm Angle=+27.8° Conf=0.83 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[8170] [CTRL] Offset=+50.1mm Angle=+29.9° Conf=0.85 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[8180] [CTRL] Offset=+55.6mm Angle=+29.4° Conf=0.84 vx=+0.02 vy=+0.07 yaw=-0.120 Time=54ms
+[FPS: 15.0]
+[8190] [CTRL] Offset=+53.4mm Angle=+28.5° Conf=0.85 vx=+0.02 vy=+0.07 yaw=-0.120 Time=49ms
+[8200] [CTRL] Offset=+63.2mm Angle=+30.9° Conf=0.85 vx=+0.02 vy=+0.07 yaw=-0.117 Time=46ms
+[8210] [CTRL] Offset=+18.3mm Angle=+26.4° Conf=0.86 vx=+0.02 vy=+0.00 yaw=-0.120 Time=49ms
+[FPS: 15.0]
+[8220] [CTRL] Offset=+27.2mm Angle=+27.3° Conf=0.84 vx=+0.02 vy=+0.03 yaw=-0.120 Time=47ms
+[8230] [CTRL] Offset=+57.4mm Angle=+25.1° Conf=0.85 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[8240] [CTRL] Offset=+100.3mm Angle=+21.8° Conf=0.89 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[FPS: 15.1]
+[8250] [CTRL] Offset=+98.1mm Angle=+23.8° Conf=0.90 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[8260] [CTRL] Offset=+66.8mm Angle=+16.6° Conf=0.90 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[8270] [CTRL] Offset=+1.2mm Angle=+7.0° Conf=0.87 vx=+0.04 vy=+0.00 yaw=-0.100 Time=45ms
+[FPS: 15.0]
+[8280] [CTRL] Offset=-36.4mm Angle=-0.6° Conf=0.84 vx=+0.05 vy=-0.10 yaw=+0.000 Time=45ms
+[8290] [CTRL] Offset=-26.3mm Angle=+2.1° Conf=0.76 vx=+0.06 vy=-0.10 yaw=+0.000 Time=46ms
+[8300] [CTRL] Offset=-25.4mm Angle=+2.0° Conf=0.74 vx=+0.06 vy=-0.09 yaw=+0.000 Time=45ms
+[8310] [CTRL] Offset=-25.0mm Angle=+2.6° Conf=0.78 vx=+0.06 vy=-0.10 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[8320] [CTRL] Offset=-23.2mm Angle=+2.7° Conf=0.76 vx=+0.06 vy=-0.10 yaw=+0.000 Time=45ms
+[8330] [CTRL] Offset=-23.5mm Angle=+2.7° Conf=0.68 vx=+0.06 vy=-0.09 yaw=+0.000 Time=46ms
+[8340] [CTRL] Offset=-25.7mm Angle=+2.2° Conf=0.87 vx=+0.06 vy=-0.10 yaw=+0.000 Time=44ms
+[FPS: 15.0]
+[8350] [CTRL] Offset=-19.5mm Angle=+0.7° Conf=0.77 vx=+0.06 vy=-0.01 yaw=+0.000 Time=43ms
+[8360] [CTRL] Offset=-7.3mm Angle=+5.9° Conf=0.84 vx=+0.06 vy=+0.00 yaw=-0.020 Time=44ms
+[8370] [CTRL] Offset=-3.8mm Angle=+4.6° Conf=0.80 vx=+0.06 vy=+0.00 yaw=-0.051 Time=44ms
+[FPS: 15.0]
+[8380] [CTRL] Offset=+2.2mm Angle=+10.0° Conf=0.80 vx=+0.06 vy=+0.00 yaw=-0.095 Time=44ms
+[8390] [CTRL] Offset=+3.4mm Angle=+11.4° Conf=0.82 vx=+0.06 vy=+0.00 yaw=-0.102 Time=44ms
+[8400] [CTRL] Offset=+15.2mm Angle=+17.2° Conf=0.72 vx=+0.03 vy=+0.00 yaw=-0.108 Time=43ms
+[FPS: 15.0]
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[8410] [CTRL] Offset=+51.9mm Angle=+26.2° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.116 Time=43ms
+[8420] [CTRL] Offset=+82.1mm Angle=+22.2° Conf=0.79 vx=+0.02 vy=+0.07 yaw=-0.118 Time=44ms
+[8430] [CTRL] Offset=+87.2mm Angle=+16.8° Conf=0.78 vx=+0.02 vy=+0.06 yaw=-0.117 Time=43ms
+[FPS: 15.0]
+[8440] [CTRL] Offset=+98.4mm Angle=+14.9° Conf=0.63 vx=+0.02 vy=+0.05 yaw=-0.078 Time=43ms
+[8450] [CTRL] Offset=+112.1mm Angle=+15.1° Conf=0.69 vx=+0.02 vy=+0.06 yaw=-0.103 Time=35ms
+[8460] [CTRL] Offset=+120.2mm Angle=+7.1° Conf=0.87 vx=+0.02 vy=+0.09 yaw=-0.101 Time=44ms
+[FPS: 15.0]
+[8470] [CTRL] Offset=+106.4mm Angle=-1.9° Conf=0.89 vx=+0.02 vy=+0.12 yaw=+0.000 Time=43ms
+[8480] [CTRL] Offset=+66.8mm Angle=-14.3° Conf=0.94 vx=+0.02 vy=+0.07 yaw=+0.120 Time=44ms
+[8490] [CTRL] Offset=+12.6mm Angle=-18.1° Conf=0.82 vx=+0.02 vy=+0.01 yaw=+0.120 Time=44ms
+[FPS: 15.0]
+[8500] [CTRL] Offset=-4.8mm Angle=-14.9° Conf=0.75 vx=+0.02 vy=+0.00 yaw=+0.113 Time=44ms
+[8510] [CTRL] Offset=-3.9mm Angle=-7.6° Conf=0.85 vx=+0.03 vy=+0.00 yaw=+0.110 Time=44ms
+[8520] [CTRL] Offset=-5.4mm Angle=-2.6° Conf=0.93 vx=+0.06 vy=+0.00 yaw=+0.019 Time=46ms
+[FPS: 15.0]
+[8530] [CTRL] Offset=+2.2mm Angle=-1.0° Conf=0.78 vx=+0.06 vy=+0.00 yaw=+0.000 Time=45ms
+[8540] [CTRL] Offset=+4.8mm Angle=-2.1° Conf=0.58 vx=+0.06 vy=+0.00 yaw=+0.000 Time=45ms
+[8550] [CTRL] Offset=+13.7mm Angle=-0.5° Conf=0.86 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[8560] [CTRL] Offset=+26.3mm Angle=+4.5° Conf=0.77 vx=+0.06 vy=+0.10 yaw=+0.000 Time=47ms
+[8570] [CTRL] Offset=+31.6mm Angle=+4.8° Conf=0.79 vx=+0.06 vy=+0.10 yaw=-0.031 Time=44ms
+[8580] [CTRL] Offset=+23.5mm Angle=+1.8° Conf=0.88 vx=+0.06 vy=+0.10 yaw=+0.000 Time=45ms
+[FPS: 15.1]
+[8590] [CTRL] Offset=+8.1mm Angle=-1.6° Conf=0.78 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[8600] [CTRL] Offset=-5.7mm Angle=-5.3° Conf=0.69 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[8610] [CTRL] Offset=-6.8mm Angle=-3.9° Conf=0.77 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[FPS: 14.7]
+[8620] [CTRL] Offset=-4.2mm Angle=-2.9° Conf=0.77 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[8630] [CTRL] Offset=-10.0mm Angle=-3.4° Conf=0.86 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[8640] [CTRL] Offset=-8.3mm Angle=-3.3° Conf=0.70 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[FPS: 15.0]
+[8650] [CTRL] Offset=+2.6mm Angle=-1.0° Conf=0.85 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[8660] [CTRL] Offset=+1.1mm Angle=+0.4° Conf=0.79 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[8670] [CTRL] Offset=+18.6mm Angle=+1.9° Conf=0.87 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[FPS: 15.0]
+[8680] [CTRL] Offset=+39.2mm Angle=+4.6° Conf=0.82 vx=+0.06 vy=+0.10 yaw=+0.000 Time=48ms
+[8690] [CTRL] Offset=+16.0mm Angle=+0.9° Conf=0.86 vx=+0.06 vy=+0.07 yaw=+0.000 Time=49ms
+[8700] [CTRL] Offset=-21.7mm Angle=-5.3° Conf=0.89 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[FPS: 15.0]
+[8710] [CTRL] Offset=-37.5mm Angle=-6.5° Conf=0.65 vx=+0.06 vy=-0.08 yaw=+0.033 Time=47ms
+[8720] [CTRL] Offset=-8.9mm Angle=+0.4° Conf=0.63 vx=+0.06 vy=-0.02 yaw=+0.000 Time=48ms
+[8730] [CTRL] Offset=+24.9mm Angle=+4.9° Conf=0.86 vx=+0.06 vy=+0.08 yaw=+0.000 Time=47ms
+[FPS: 15.0]
+[8740] [CTRL] Offset=+24.1mm Angle=+2.8° Conf=0.88 vx=+0.06 vy=+0.10 yaw=-0.009 Time=47ms
+[8750] [CTRL] Offset=-18.9mm Angle=-4.5° Conf=0.89 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[8760] [CTRL] Offset=-24.4mm Angle=-6.3° Conf=0.91 vx=+0.06 vy=-0.10 yaw=+0.038 Time=49ms
+[FPS: 15.0]
+[8770] [CTRL] Offset=-12.0mm Angle=-1.6° Conf=0.86 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[8780] [CTRL] Offset=-6.9mm Angle=+1.3° Conf=0.79 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[8790] [CTRL] Offset=+3.5mm Angle=+2.7° Conf=0.50 vx=+0.06 vy=+0.00 yaw=+0.000 Time=49ms
+[FPS: 15.0]
+[8800] [CTRL] Offset=+8.7mm Angle=+5.3° Conf=0.50 vx=+0.06 vy=+0.00 yaw=-0.022 Time=48ms
+[8810] [CTRL] Offset=+47.7mm Angle=+14.9° Conf=0.76 vx=+0.06 vy=+0.05 yaw=-0.074 Time=49ms
+[8820] [CTRL] Offset=+30.0mm Angle=+1.4° Conf=0.86 vx=+0.06 vy=+0.10 yaw=-0.011 Time=50ms
+[FPS: 15.0]
+[8830] [CTRL] Offset=-21.6mm Angle=-6.5° Conf=0.82 vx=+0.06 vy=+0.00 yaw=+0.000 Time=49ms
+[8840] [CTRL] Offset=-42.5mm Angle=-9.7° Conf=0.82 vx=+0.06 vy=-0.10 yaw=+0.054 Time=50ms
+[8850] [CTRL] Offset=-8.7mm Angle=-2.2° Conf=0.52 vx=+0.06 vy=+0.00 yaw=+0.021 Time=49ms
+[FPS: 15.0]
+[8860] [CTRL] Offset=+5.7mm Angle=+0.9° Conf=0.69 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[8870] [CTRL] Offset=-14.5mm Angle=+0.4° Conf=0.85 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[8880] [CTRL] Offset=+5.0mm Angle=+2.7° Conf=0.72 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[FPS: 15.0]
+[8890] [CTRL] Offset=+33.2mm Angle=+6.6° Conf=0.67 vx=+0.06 vy=+0.05 yaw=-0.029 Time=46ms
+[8900] [CTRL] Offset=+56.7mm Angle=+8.0° Conf=0.74 vx=+0.06 vy=+0.09 yaw=-0.046 Time=47ms
+[8910] [CTRL] Offset=+34.1mm Angle=+5.0° Conf=0.70 vx=+0.06 vy=+0.09 yaw=-0.031 Time=48ms
+[FPS: 15.0]
+[8920] [CTRL] Offset=-45.1mm Angle=-22.7° Conf=0.84 vx=+0.05 vy=-0.05 yaw=+0.060 Time=48ms
+[8930] [CTRL] Offset=-78.0mm Angle=-20.8° Conf=0.88 vx=+0.02 vy=-0.07 yaw=+0.120 Time=48ms
+[8940] [CTRL] Offset=-59.3mm Angle=-13.3° Conf=0.69 vx=+0.02 vy=-0.06 yaw=+0.103 Time=48ms
+[FPS: 15.0]
+[8950] [CTRL] Offset=-60.8mm Angle=-0.2° Conf=0.80 vx=+0.02 vy=-0.12 yaw=+0.055 Time=48ms
+[8960] [CTRL] Offset=-26.1mm Angle=+7.0° Conf=0.69 vx=+0.03 vy=-0.10 yaw=-0.041 Time=48ms
+[8970] [CTRL] Offset=+15.9mm Angle=+19.0° Conf=0.80 vx=+0.02 vy=+0.00 yaw=-0.120 Time=50ms
+[FPS: 15.0]
+[8980] [CTRL] Offset=+16.6mm Angle=+6.8° Conf=0.73 vx=+0.02 vy=+0.01 yaw=-0.110 Time=47ms
+[8990] [CTRL] Offset=-18.3mm Angle=-10.4° Conf=0.76 vx=+0.03 vy=+0.00 yaw=+0.057 Time=54ms
+[9000] [CTRL] Offset=-5.2mm Angle=+7.0° Conf=0.78 vx=+0.06 vy=+0.00 yaw=-0.020 Time=50ms
+[FPS: 15.0]
+[9010] [CTRL] Offset=-0.7mm Angle=+2.9° Conf=0.77 vx=+0.06 vy=+0.00 yaw=+0.000 Time=82ms
+[9020] [CTRL] Offset=-13.2mm Angle=-5.7° Conf=0.76 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[9030] [CTRL] Offset=-27.0mm Angle=-6.5° Conf=0.76 vx=+0.06 vy=-0.10 yaw=+0.034 Time=47ms
+[9040] [CTRL] Offset=+10.8mm Angle=+4.8° Conf=0.81 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[FPS: 15.0]
+[9050] [CTRL] Offset=+14.3mm Angle=+5.8° Conf=0.83 vx=+0.06 vy=+0.00 yaw=-0.056 Time=47ms
+[9060] [CTRL] Offset=-16.4mm Angle=-8.3° Conf=0.75 vx=+0.06 vy=+0.00 yaw=+0.037 Time=49ms
+[9070] [CTRL] Offset=-25.3mm Angle=-5.5° Conf=0.77 vx=+0.06 vy=-0.10 yaw=+0.038 Time=47ms
+[FPS: 15.0]
+[9080] [CTRL] Offset=+16.5mm Angle=+9.6° Conf=0.78 vx=+0.06 vy=+0.00 yaw=-0.020 Time=47ms
+[9090] [CTRL] Offset=+33.5mm Angle=+7.3° Conf=0.67 vx=+0.06 vy=+0.08 yaw=-0.041 Time=49ms
+[9100] [CTRL] Offset=+18.9mm Angle=+3.9° Conf=0.81 vx=+0.06 vy=+0.08 yaw=-0.009 Time=48ms
+[FPS: 15.0]
+[9110] [CTRL] Offset=+9.7mm Angle=+1.1° Conf=0.65 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[9120] [CTRL] Offset=+6.0mm Angle=+0.2° Conf=0.66 vx=+0.06 vy=+0.00 yaw=+0.000 Time=52ms
+[9130] [CTRL] Offset=-16.9mm Angle=-5.8° Conf=0.82 vx=+0.06 vy=+0.00 yaw=+0.000 Time=47ms
+[FPS: 15.0]
+[9140] [CTRL] Offset=-36.6mm Angle=-10.8° Conf=0.71 vx=+0.06 vy=-0.09 yaw=+0.048 Time=46ms
+[9150] [CTRL] Offset=-19.5mm Angle=-1.2° Conf=0.82 vx=+0.06 vy=-0.07 yaw=+0.009 Time=47ms
+[9160] [CTRL] Offset=-4.2mm Angle=+0.4° Conf=0.71 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[9170] [CTRL] Offset=-3.6mm Angle=+1.2° Conf=0.66 vx=+0.06 vy=+0.00 yaw=+0.000 Time=50ms
+[9180] [CTRL] Offset=-12.5mm Angle=+0.1° Conf=0.86 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[9190] [CTRL] Offset=-14.5mm Angle=-2.4° Conf=0.81 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[9200] [CTRL] Offset=-18.1mm Angle=-2.2° Conf=0.78 vx=+0.06 vy=+0.00 yaw=+0.000 Time=48ms
+[9210] [CTRL] Offset=-10.9mm Angle=-0.7° Conf=0.78 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[9220] [CTRL] Offset=+3.7mm Angle=+1.5° Conf=0.55 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[9230] [CTRL] Offset=+18.9mm Angle=+4.2° Conf=0.73 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[9240] [CTRL] Offset=+26.1mm Angle=+4.9° Conf=0.67 vx=+0.06 vy=+0.06 yaw=-0.026 Time=46ms
+[9250] [CTRL] Offset=+23.9mm Angle=+3.8° Conf=0.71 vx=+0.06 vy=+0.09 yaw=+0.000 Time=45ms
+[FPS: 15.0]
+[9260] [CTRL] Offset=+13.6mm Angle=+2.2° Conf=0.59 vx=+0.06 vy=+0.00 yaw=+0.000 Time=44ms
+[9270] [CTRL] Offset=-17.8mm Angle=-0.6° Conf=0.75 vx=+0.06 vy=+0.00 yaw=+0.000 Time=45ms
+[9280] [CTRL] Offset=-28.5mm Angle=-2.0° Conf=0.73 vx=+0.06 vy=-0.09 yaw=+0.000 Time=46ms
+[FPS: 15.0]
+[9290] [CTRL] Offset=-23.0mm Angle=-0.9° Conf=0.71 vx=+0.06 vy=-0.09 yaw=+0.000 Time=46ms
+[9300] [CTRL] Offset=-14.3mm Angle=+0.2° Conf=0.53 vx=+0.06 vy=+0.00 yaw=+0.000 Time=44ms
+[9310] [CTRL] Offset=-5.9mm Angle=-0.2° Conf=0.50 vx=+0.06 vy=+0.00 yaw=+0.000 Time=44ms
+[FPS: 15.0]
+[9320] [CTRL] Offset=-12.4mm Angle=-0.3° Conf=0.58 vx=+0.06 vy=+0.00 yaw=+0.000 Time=46ms
+[9330] [CTRL] Offset=-24.6mm Angle=-1.5° Conf=0.64 vx=+0.06 vy=-0.07 yaw=+0.000 Time=44ms
+[9340] [CTRL] Offset=-15.1mm Angle=-0.2° Conf=0.72 vx=+0.06 vy=-0.03 yaw=+0.000 Time=43ms
+[FPS: 15.0]
+[9350] [CTRL] Offset=+14.7mm Angle=+2.4° Conf=0.71 vx=+0.06 vy=+0.00 yaw=+0.000 Time=43ms
+[9360] [CTRL] Offset=+26.9mm Angle=+5.8° Conf=0.50 vx=+0.06 vy=+0.03 yaw=-0.020 Time=43ms
+[9370] [CTRL] Offset=+35.5mm Angle=+3.5° Conf=0.61 vx=+0.06 vy=+0.07 yaw=+0.000 Time=45ms
+[FPS: 14.9]
+[9380] [CTRL] Offset=+10.4mm Angle=+4.0° Conf=0.71 vx=+0.06 vy=+0.02 yaw=-0.055 Time=43ms
+[9390] [CTRL] Offset=-21.0mm Angle=-2.9° Conf=0.65 vx=+0.06 vy=+0.00 yaw=+0.000 Time=43ms
+[9400] [CTRL] Offset=-35.4mm Angle=-11.2° Conf=0.90 vx=+0.06 vy=-0.06 yaw=+0.101 Time=43ms
+[FPS: 15.1]
+[9410] [CTRL] Offset=-32.6mm Angle=-1.4° Conf=0.85 vx=+0.06 vy=-0.10 yaw=+0.000 Time=43ms
+[9420] [CTRL] Offset=-0.7mm Angle=+9.8° Conf=0.71 vx=+0.06 vy=+0.00 yaw=-0.033 Time=46ms
+[9430] [CTRL] Offset=+18.5mm Angle=+6.5° Conf=0.66 vx=+0.06 vy=+0.00 yaw=-0.044 Time=45ms
+[FPS: 15.0]
+[9440] [CTRL] Offset=+38.9mm Angle=+14.2° Conf=0.67 vx=+0.06 vy=+0.05 yaw=-0.057 Time=42ms
+[9450] [CTRL] Offset=+39.5mm Angle=+58.1° Conf=0.55 vx=+0.01 vy=+0.05 yaw=-0.042 Time=43ms
+[9460] [LOST] 未检测到水槽 (62ms)
+[FPS: 15.0]
+[9470] [LOST] 未检测到水槽 (44ms)
+[9480] [CTRL] Offset=+13.8mm Angle=+60.4° Conf=0.75 vx=+0.01 vy=+0.00 yaw=-0.039 Time=45ms
+[9490] [CTRL] Offset=-16.9mm Angle=-38.6° Conf=0.54 vx=+0.01 vy=+0.00 yaw=-0.031 Time=43ms
+[FPS: 15.1]
+[9500] [CTRL] Offset=-43.4mm Angle=-57.6° Conf=0.63 vx=+0.00 vy=-0.01 yaw=-0.024 Time=43ms
+[9510] [CTRL] Offset=-60.0mm Angle=-49.2° Conf=0.53 vx=+0.00 vy=-0.01 yaw=-0.020 Time=44ms
+[9520] [CTRL] Offset=-32.0mm Angle=-61.8° Conf=0.77 vx=+0.01 vy=-0.02 yaw=-0.029 Time=44ms
+[FPS: 15.0]
+[9530] [CTRL] Offset=-33.5mm Angle=-13.4° Conf=0.78 vx=+0.02 vy=-0.06 yaw=-0.118 Time=44ms
+[9540] [CTRL] Offset=-18.2mm Angle=-16.7° Conf=0.79 vx=+0.02 vy=-0.01 yaw=-0.118 Time=45ms
+[9550] [CTRL] Offset=-10.6mm Angle=-39.8° Conf=0.66 vx=+0.02 vy=+0.00 yaw=-0.098 Time=44ms
+[FPS: 15.0]
+[9560] [CTRL] Offset=-23.8mm Angle=-38.5° Conf=0.72 vx=+0.02 vy=-0.05 yaw=-0.107 Time=43ms
+[9570] [CTRL] Offset=-18.3mm Angle=-35.2° Conf=0.60 vx=+0.02 vy=-0.02 yaw=-0.091 Time=43ms
+[9580] [CTRL] Offset=+0.1mm Angle=-32.2° Conf=0.50 vx=+0.01 vy=+0.00 yaw=-0.057 Time=44ms
+[FPS: 14.9]
+[9590] [CTRL] Offset=+6.1mm Angle=-57.9° Conf=0.40 vx=+0.00 vy=+0.00 yaw=-0.018 Time=43ms
+[9600] [CTRL] Offset=+6.1mm Angle=-53.5° Conf=0.65 vx=+0.02 vy=+0.00 yaw=-0.052 Time=43ms
+[9610] [CTRL] Offset=+4.3mm Angle=-54.7° Conf=0.50 vx=+0.01 vy=+0.00 yaw=-0.021 Time=44ms
+[9620] [CTRL] Offset=-1.1mm Angle=-48.2° Conf=0.35 vx=+0.00 vy=+0.00 yaw=-0.013 Time=44ms
+[FPS: 15.1]
+[9630] [LOST] 未检测到水槽 (31ms)
+[9640] [LOST] 未检测到水槽 (43ms)
+[9650] [LOST] 未检测到水槽 (49ms)
+[FPS: 14.7]
+[SAFETY] 丢线超时，回退到LOITER
+[9660] [LOST] 未检测到水槽 (48ms)
+[9670] [LOST] 未检测到水槽 (51ms)
+[FPS: 14.3]
+[9680] [LOST] 未检测到水槽 (54ms)
+[9690] [LOST] 未检测到水槽 (57ms)
+[9700] [CTRL] Offset=+11.7mm Angle=+44.1° Conf=0.35 vx=+0.00 vy=+0.00 yaw=-0.007 Time=42ms
+[FPS: 14.8]
+[9710] [LOST] 未检测到水槽 (44ms)
+[9720] [CTRL] Offset=+65.1mm Angle=-20.1° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=35ms
+[9730] [LOST] 未检测到水槽 (62ms)
+[FPS: 14.4]
+[9740] [LOST] 未检测到水槽 (62ms)
+[9750] [CTRL] Offset=-115.6mm Angle=+13.0° Conf=0.50 vx=+0.01 vy=+0.00 yaw=-0.016 Time=55ms
+[9760] [CTRL] Offset=-135.0mm Angle=+13.1° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.033 Time=50ms
+[FPS: 14.4]
+[9770] [CTRL] Offset=-91.8mm Angle=+18.5° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=31ms
+[9780] [CTRL] Offset=-133.3mm Angle=+13.6° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.032 Time=49ms
+[9790] [CTRL] Offset=-133.1mm Angle=+13.9° Conf=0.50 vx=+0.01 vy=-0.02 yaw=-0.022 Time=42ms
+[FPS: 14.9]
+[9800] [CTRL] Offset=+39.5mm Angle=+36.2° Conf=0.50 vx=+0.01 vy=+0.01 yaw=-0.021 Time=44ms
+[9810] [CTRL] Offset=+85.6mm Angle=+45.2° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=44ms
+[9820] [LOST] 未检测到水槽 (44ms)
+[FPS: 15.0]
+[9830] [LOST] 未检测到水槽 (43ms)
+[9840] [CTRL] Offset=+71.5mm Angle=-46.8° Conf=0.69 vx=+0.02 vy=+0.06 yaw=-0.092 Time=43ms
+[9850] [CTRL] Offset=+74.2mm Angle=-48.9° Conf=0.72 vx=+0.02 vy=+0.06 yaw=-0.105 Time=44ms
+[FPS: 15.0]
+[9860] [CTRL] Offset=+69.7mm Angle=-52.9° Conf=0.74 vx=+0.02 vy=+0.06 yaw=-0.109 Time=45ms
+[9870] [CTRL] Offset=+70.1mm Angle=-46.3° Conf=0.72 vx=+0.02 vy=+0.06 yaw=-0.086 Time=42ms
+[9880] [CTRL] Offset=+75.8mm Angle=-33.0° Conf=0.63 vx=+0.02 vy=+0.05 yaw=-0.062 Time=44ms
+[FPS: 15.0]
+[9890] [CTRL] Offset=+82.4mm Angle=-25.3° Conf=0.52 vx=+0.01 vy=+0.04 yaw=-0.049 Time=43ms
+[9900] [CTRL] Offset=+79.2mm Angle=-34.8° Conf=0.51 vx=+0.01 vy=+0.04 yaw=-0.036 Time=35ms
+[9910] [CTRL] Offset=+87.8mm Angle=-21.7° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.087 Time=44ms
+[FPS: 15.0]
+[9920] [CTRL] Offset=+58.4mm Angle=-33.4° Conf=0.66 vx=+0.02 vy=+0.05 yaw=-0.099 Time=45ms
+[9930] [CTRL] Offset=+76.8mm Angle=-36.0° Conf=0.62 vx=+0.02 vy=+0.05 yaw=-0.091 Time=43ms
+[9940] [CTRL] Offset=+70.8mm Angle=-53.0° Conf=0.60 vx=+0.02 vy=+0.05 yaw=-0.067 Time=43ms
+[9950] [CTRL] Offset=+93.3mm Angle=-34.4° Conf=0.67 vx=+0.02 vy=+0.06 yaw=-0.089 Time=42ms
+[FPS: 15.0]
+[9960] [CTRL] Offset=+84.7mm Angle=-46.7° Conf=0.72 vx=+0.02 vy=+0.06 yaw=-0.099 Time=42ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[9970] [CTRL] Offset=+90.8mm Angle=-61.6° Conf=0.40 vx=+0.00 vy=+0.01 yaw=-0.015 Time=43ms
+[9980] [CTRL] Offset=+85.3mm Angle=-39.6° Conf=0.52 vx=+0.01 vy=+0.04 yaw=-0.045 Time=43ms
+[FPS: 15.0]
+[9990] [CTRL] Offset=+84.2mm Angle=-37.8° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.034 Time=43ms
+[10000] [CTRL] Offset=+87.9mm Angle=-56.7° Conf=0.49 vx=+0.00 vy=+0.01 yaw=-0.019 Time=43ms
+[10010] [LOST] 未检测到水槽 (42ms)
+[FPS: 15.0]
+[10020] [CTRL] Offset=+93.7mm Angle=-36.6° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=42ms
+[10030] [CTRL] Offset=+433.5mm Angle=-22.2° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=42ms
+[10040] [CTRL] Offset=+118.3mm Angle=-54.6° Conf=0.50 vx=+0.01 vy=-0.02 yaw=-0.024 Time=43ms
+[FPS: 15.0]
+[GUIDED] 警告: 飞控实际模式=LOITER，重置状态
+[10050] [CTRL] Offset=+101.5mm Angle=+39.1° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=42ms
+[10060] [CTRL] Offset=+95.5mm Angle=+25.8° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=42ms
+[10070] [CTRL] Offset=+44.2mm Angle=-35.0° Conf=0.66 vx=+0.01 vy=-0.00 yaw=-0.039 Time=43ms
+[FPS: 15.0]
+[10080] [CTRL] Offset=+28.4mm Angle=+41.0° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=43ms
+[10090] [CTRL] Offset=+41.8mm Angle=-15.0° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.086 Time=46ms
+[10100] [CTRL] Offset=-1.8mm Angle=-24.8° Conf=0.69 vx=+0.02 vy=+0.00 yaw=-0.069 Time=46ms
+[FPS: 15.0]
+[10110] [CTRL] Offset=-50.3mm Angle=-30.2° Conf=0.87 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[10120] [CTRL] Offset=-84.6mm Angle=-33.1° Conf=0.87 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[10130] [CTRL] Offset=-22.7mm Angle=-23.4° Conf=0.90 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[10140] [CTRL] Offset=-19.8mm Angle=-23.4° Conf=0.91 vx=+0.02 vy=+0.00 yaw=-0.120 Time=46ms
+[10150] [CTRL] Offset=-28.4mm Angle=-24.3° Conf=0.91 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[10160] [CTRL] Offset=-31.0mm Angle=-25.1° Conf=0.91 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[FPS: 15.0]
+[10170] [CTRL] Offset=-29.8mm Angle=-25.1° Conf=0.91 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[10180] [CTRL] Offset=-22.7mm Angle=-26.5° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[10190] [CTRL] Offset=+7.6mm Angle=-28.4° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[FPS: 15.0]
+[10200] [CTRL] Offset=+11.6mm Angle=-32.9° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[10210] [CTRL] Offset=+36.5mm Angle=-32.6° Conf=0.93 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[10220] [CTRL] Offset=+30.9mm Angle=-37.5° Conf=0.86 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[10230] [CTRL] Offset=+35.0mm Angle=-40.4° Conf=0.84 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[10240] [CTRL] Offset=+51.7mm Angle=-46.2° Conf=0.81 vx=+0.02 vy=+0.07 yaw=-0.120 Time=45ms
+[10250] [CTRL] Offset=+63.3mm Angle=-46.5° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.116 Time=45ms
+[FPS: 15.0]
+[10260] [CTRL] Offset=+48.3mm Angle=-61.8° Conf=0.65 vx=+0.00 vy=+0.01 yaw=-0.024 Time=45ms
+[10270] [CTRL] Offset=+26.4mm Angle=-60.2° Conf=0.64 vx=+0.01 vy=+0.05 yaw=-0.049 Time=48ms
+[10280] [CTRL] Offset=+16.8mm Angle=-61.1° Conf=0.50 vx=+0.01 vy=+0.00 yaw=-0.034 Time=47ms
+[FPS: 15.0]
+[10290] [CTRL] Offset=+14.5mm Angle=-64.6° Conf=0.44 vx=+0.00 vy=+0.00 yaw=-0.017 Time=47ms
+[10300] [CTRL] Offset=+0.3mm Angle=-64.0° Conf=0.58 vx=+0.00 vy=+0.00 yaw=-0.022 Time=47ms
+[10310] [LOST] 未检测到水槽 (48ms)
+[FPS: 15.0]
+[10320] [LOST] 未检测到水槽 (48ms)
+[10330] [LOST] 未检测到水槽 (48ms)
+[10340] [LOST] 未检测到水槽 (49ms)
+[SAFETY] 丢线超时，回退到LOITER
+[FPS: 15.0]
+[10350] [LOST] 未检测到水槽 (52ms)
+[10360] [LOST] 未检测到水槽 (49ms)
+[10370] [LOST] 未检测到水槽 (50ms)
+[FPS: 15.0]
+[10380] [LOST] 未检测到水槽 (49ms)
+[10390] [CTRL] Offset=-26.8mm Angle=-35.2° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.117 Time=47ms
+[10400] [CTRL] Offset=-66.7mm Angle=-29.5° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[10410] [CTRL] Offset=-117.6mm Angle=-35.5° Conf=0.95 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[10420] [CTRL] Offset=-134.1mm Angle=-42.9° Conf=0.92 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[10430] [CTRL] Offset=-139.2mm Angle=-50.3° Conf=0.76 vx=+0.02 vy=-0.06 yaw=-0.113 Time=48ms
+[FPS: 15.0]
+[10440] [CTRL] Offset=-69.4mm Angle=-38.4° Conf=0.74 vx=+0.02 vy=-0.06 yaw=-0.112 Time=47ms
+[10450] [CTRL] Offset=+17.0mm Angle=-31.6° Conf=0.84 vx=+0.02 vy=+0.00 yaw=-0.120 Time=43ms
+[10460] [CTRL] Offset=+149.3mm Angle=+4.8° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.026 Time=30ms
+[FPS: 14.5]
+[10470] [LOST] 未检测到水槽 (36ms)
+[10480] [LOST] 未检测到水槽 (41ms)
+[10490] [LOST] 未检测到水槽 (43ms)
+[FPS: 13.9]
+[10500] [LOST] 未检测到水槽 (63ms)
+[10510] [CTRL] Offset=+124.4mm Angle=+2.9° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=20ms
+[10520] [CTRL] Offset=+117.7mm Angle=+49.7° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=63ms
+[FPS: 14.9]
+[10530] [CTRL] Offset=+138.3mm Angle=-5.7° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.033 Time=45ms
+[10540] [CTRL] Offset=+133.1mm Angle=+0.4° Conf=0.74 vx=+0.02 vy=+0.06 yaw=-0.054 Time=47ms
+[10550] [CTRL] Offset=+59.4mm Angle=-13.9° Conf=0.92 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[FPS: 15.0]
+[10560] [CTRL] Offset=+12.1mm Angle=-20.5° Conf=0.92 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[10570] [CTRL] Offset=-15.5mm Angle=-24.0° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.120 Time=49ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[10580] [CTRL] Offset=-10.4mm Angle=-22.5° Conf=0.93 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[FPS: 15.0]
+[10590] [CTRL] Offset=+12.1mm Angle=-22.7° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[10600] [CTRL] Offset=+29.3mm Angle=-26.2° Conf=0.92 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[10610] [CTRL] Offset=+28.5mm Angle=-30.6° Conf=0.95 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[10620] [CTRL] Offset=+18.0mm Angle=-37.0° Conf=0.94 vx=+0.02 vy=+0.01 yaw=-0.120 Time=47ms
+[10630] [CTRL] Offset=-4.9mm Angle=-44.9° Conf=0.90 vx=+0.02 vy=+0.00 yaw=-0.120 Time=49ms
+[10640] [CTRL] Offset=-4.1mm Angle=-55.0° Conf=0.74 vx=+0.02 vy=+0.00 yaw=-0.111 Time=47ms
+[FPS: 15.0]
+[GUIDED] 警告: 飞控实际模式=LOITER，重置状态
+[10650] [CTRL] Offset=+9.3mm Angle=-61.7° Conf=0.50 vx=+0.01 vy=+0.00 yaw=-0.033 Time=47ms
+[10660] [CTRL] Offset=-1.9mm Angle=-60.5° Conf=0.54 vx=+0.02 vy=+0.00 yaw=-0.053 Time=48ms
+[10670] [CTRL] Offset=+7.9mm Angle=-43.7° Conf=0.93 vx=+0.02 vy=+0.00 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[10680] [CTRL] Offset=-41.0mm Angle=-21.6° Conf=0.93 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[10690] [CTRL] Offset=+31.9mm Angle=-12.8° Conf=0.84 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[10700] [CTRL] Offset=+108.4mm Angle=-0.3° Conf=0.87 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[FPS: 15.0]
+[10710] [CTRL] Offset=+119.5mm Angle=+0.9° Conf=0.82 vx=+0.02 vy=+0.07 yaw=-0.120 Time=48ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[10720] [CTRL] Offset=+123.1mm Angle=+4.4° Conf=0.73 vx=+0.02 vy=+0.06 yaw=-0.109 Time=49ms
+[10730] [CTRL] Offset=+141.7mm Angle=+0.4° Conf=0.54 vx=+0.01 vy=+0.04 yaw=-0.041 Time=49ms
+[FPS: 15.0]
+[10740] [CTRL] Offset=+147.6mm Angle=-0.2° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.035 Time=51ms
+[10750] [CTRL] Offset=+146.1mm Angle=-1.0° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.033 Time=48ms
+[10760] [CTRL] Offset=+141.5mm Angle=-2.1° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.039 Time=47ms
+[FPS: 14.9]
+[10770] [CTRL] Offset=+133.6mm Angle=-3.9° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.036 Time=46ms
+[10780] [CTRL] Offset=+109.6mm Angle=-16.2° Conf=0.78 vx=+0.02 vy=+0.06 yaw=-0.117 Time=46ms
+[10790] [CTRL] Offset=+105.0mm Angle=-26.7° Conf=0.64 vx=+0.02 vy=+0.05 yaw=-0.096 Time=46ms
+[FPS: 15.2]
+[10800] [CTRL] Offset=+77.7mm Angle=-35.2° Conf=0.82 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[10810] [CTRL] Offset=+44.7mm Angle=-55.2° Conf=0.83 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[10820] [CTRL] Offset=-34.5mm Angle=-59.0° Conf=0.83 vx=+0.02 vy=-0.07 yaw=-0.120 Time=53ms
+[FPS: 14.5]
+[10830] [CTRL] Offset=-37.8mm Angle=-62.0° Conf=0.77 vx=+0.01 vy=-0.02 yaw=-0.029 Time=51ms
+[GUIDED] 警告: 飞控实际模式=LOITER，重置状态
+[10840] [CTRL] Offset=-37.1mm Angle=-63.8° Conf=0.79 vx=+0.01 vy=-0.04 yaw=-0.048 Time=49ms
+[10850] [CTRL] Offset=-36.0mm Angle=-62.8° Conf=0.82 vx=+0.01 vy=-0.04 yaw=-0.082 Time=49ms
+[FPS: 15.0]
+[10860] [CTRL] Offset=-93.2mm Angle=-56.6° Conf=0.91 vx=+0.02 vy=-0.07 yaw=-0.120 Time=49ms
+[10870] [CTRL] Offset=-89.6mm Angle=-59.1° Conf=0.88 vx=+0.02 vy=-0.06 yaw=-0.119 Time=49ms
+[10880] [CTRL] Offset=-31.4mm Angle=-51.2° Conf=0.86 vx=+0.02 vy=-0.07 yaw=-0.120 Time=50ms
+[FPS: 14.5]
+[10890] [CTRL] Offset=-36.3mm Angle=-57.8° Conf=0.85 vx=+0.02 vy=-0.07 yaw=-0.120 Time=49ms
+[10900] [CTRL] Offset=-28.4mm Angle=-59.4° Conf=0.81 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[10910] [CTRL] Offset=+20.1mm Angle=-62.6° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=47ms
+[FPS: 15.0]
+[10920] [CTRL] Offset=+68.2mm Angle=-56.7° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=47ms
+[10930] [CTRL] Offset=+68.5mm Angle=-63.4° Conf=0.50 vx=+0.01 vy=+0.02 yaw=-0.022 Time=46ms
+[10940] [LOST] 未检测到水槽 (46ms)
+[FPS: 15.0]
+[10950] [LOST] 未检测到水槽 (45ms)
+[10960] [CTRL] Offset=+83.0mm Angle=-58.1° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.031 Time=36ms
+[10970] [CTRL] Offset=+90.1mm Angle=-34.1° Conf=0.76 vx=+0.02 vy=+0.06 yaw=-0.066 Time=48ms
+[FPS: 15.0]
+[10980] [CTRL] Offset=+88.1mm Angle=-38.4° Conf=0.70 vx=+0.02 vy=+0.06 yaw=-0.106 Time=48ms
+[10990] [CTRL] Offset=+87.3mm Angle=-32.5° Conf=0.78 vx=+0.02 vy=+0.06 yaw=-0.118 Time=48ms
+[11000] [CTRL] Offset=+35.7mm Angle=-7.2° Conf=0.89 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[11010] [CTRL] Offset=+49.6mm Angle=-4.6° Conf=0.86 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[FPS: 15.0]
+[11020] [CTRL] Offset=-46.8mm Angle=+17.2° Conf=0.87 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[11030] [CTRL] Offset=-45.7mm Angle=+14.1° Conf=0.91 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[11040] [CTRL] Offset=-18.9mm Angle=+18.0° Conf=0.91 vx=+0.02 vy=-0.04 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[11050] [CTRL] Offset=-0.7mm Angle=+13.5° Conf=0.87 vx=+0.02 vy=+0.00 yaw=-0.120 Time=47ms
+[11060] [CTRL] Offset=-15.7mm Angle=+7.2° Conf=0.81 vx=+0.02 vy=+0.00 yaw=-0.120 Time=48ms
+[11070] [CTRL] Offset=+6.7mm Angle=+4.0° Conf=0.68 vx=+0.02 vy=+0.00 yaw=-0.102 Time=47ms
+[FPS: 14.9]
+[11080] [CTRL] Offset=+15.9mm Angle=+3.6° Conf=0.87 vx=+0.02 vy=+0.00 yaw=-0.120 Time=46ms
+[11090] [CTRL] Offset=+29.0mm Angle=+5.5° Conf=0.80 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[11100] [CTRL] Offset=+28.1mm Angle=-0.2° Conf=0.89 vx=+0.02 vy=+0.07 yaw=-0.106 Time=45ms
+[FPS: 15.1]
+[11110] [CTRL] Offset=+11.8mm Angle=-11.7° Conf=0.90 vx=+0.02 vy=+0.00 yaw=-0.120 Time=47ms
+[11120] [CTRL] Offset=-14.2mm Angle=-17.2° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.120 Time=46ms
+[11130] [CTRL] Offset=-8.4mm Angle=-19.7° Conf=0.92 vx=+0.02 vy=+0.00 yaw=-0.120 Time=45ms
+[FPS: 15.0]
+[11140] [CTRL] Offset=+10.6mm Angle=-20.9° Conf=0.92 vx=+0.02 vy=+0.00 yaw=-0.120 Time=45ms
+[11150] [CTRL] Offset=+17.2mm Angle=-25.5° Conf=0.94 vx=+0.02 vy=+0.00 yaw=-0.120 Time=47ms
+[11160] [CTRL] Offset=+40.2mm Angle=-29.0° Conf=0.94 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[FPS: 15.0]
+[11170] [CTRL] Offset=+36.3mm Angle=-32.8° Conf=0.92 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[11180] [CTRL] Offset=+15.1mm Angle=-39.9° Conf=0.90 vx=+0.02 vy=+0.00 yaw=-0.120 Time=47ms
+[11190] [CTRL] Offset=+52.6mm Angle=-38.1° Conf=0.84 vx=+0.02 vy=+0.07 yaw=-0.120 Time=46ms
+[FPS: 15.1]
+[11200] [CTRL] Offset=+38.5mm Angle=-58.6° Conf=0.80 vx=+0.02 vy=+0.07 yaw=-0.120 Time=47ms
+[11210] [CTRL] Offset=+40.9mm Angle=-59.2° Conf=0.77 vx=+0.02 vy=+0.06 yaw=-0.116 Time=46ms
+[11220] [CTRL] Offset=+42.7mm Angle=-61.5° Conf=0.50 vx=+0.00 vy=+0.01 yaw=-0.019 Time=45ms
+[FPS: 15.0]
+[11230] [CTRL] Offset=+32.6mm Angle=-61.6° Conf=0.50 vx=+0.01 vy=+0.02 yaw=-0.023 Time=49ms
+[GUIDED] 警告: 飞控实际模式=LOITER，重置状态
+[11240] [CTRL] Offset=+39.0mm Angle=-63.3° Conf=0.50 vx=+0.01 vy=+0.02 yaw=-0.021 Time=47ms
+[11250] [CTRL] Offset=+37.8mm Angle=-64.1° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=45ms
+[FPS: 15.0]
+[11260] [CTRL] Offset=+56.6mm Angle=-45.3° Conf=0.80 vx=+0.02 vy=+0.07 yaw=-0.091 Time=48ms
+[11270] [CTRL] Offset=-1.4mm Angle=-18.6° Conf=0.89 vx=+0.02 vy=+0.00 yaw=-0.120 Time=50ms
+[11280] [CTRL] Offset=+21.0mm Angle=-21.7° Conf=0.90 vx=+0.02 vy=+0.07 yaw=-0.120 Time=49ms
+[FPS: 15.0]
+[11290] [CTRL] Offset=-28.0mm Angle=-27.9° Conf=0.93 vx=+0.02 vy=-0.03 yaw=-0.120 Time=48ms
+[11300] [CTRL] Offset=-55.3mm Angle=-30.5° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[11310] [CTRL] Offset=-67.0mm Angle=-32.9° Conf=0.96 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[FPS: 15.1]
+[11320] [CTRL] Offset=-59.9mm Angle=-34.2° Conf=0.92 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[11330] [CTRL] Offset=-66.9mm Angle=-35.6° Conf=0.90 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[11340] [CTRL] Offset=-69.0mm Angle=-35.3° Conf=0.90 vx=+0.02 vy=-0.07 yaw=-0.120 Time=44ms
+[FPS: 15.0]
+[11350] [CTRL] Offset=-75.0mm Angle=-35.3° Conf=0.90 vx=+0.02 vy=-0.07 yaw=-0.120 Time=49ms
+[11360] [CTRL] Offset=-70.1mm Angle=-34.6° Conf=0.92 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[11370] [CTRL] Offset=-62.9mm Angle=-32.4° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[11380] [CTRL] Offset=-66.2mm Angle=-33.4° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=50ms
+[11390] [CTRL] Offset=-65.3mm Angle=-33.1° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[11400] [CTRL] Offset=-70.4mm Angle=-33.8° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[FPS: 14.9]
+[11410] [CTRL] Offset=-66.2mm Angle=-33.1° Conf=0.95 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[11420] [CTRL] Offset=-60.7mm Angle=-31.7° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[11430] [CTRL] Offset=-71.0mm Angle=-34.1° Conf=0.95 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[FPS: 15.0]
+[11440] [CTRL] Offset=-77.8mm Angle=-34.2° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[GUIDED] 检测到已在GUIDED模式，激活控制
+[11450] [CTRL] Offset=-65.5mm Angle=-33.4° Conf=0.94 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[11460] [CTRL] Offset=-47.3mm Angle=-36.1° Conf=0.93 vx=+0.02 vy=-0.07 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[11470] [CTRL] Offset=-36.9mm Angle=-40.5° Conf=0.90 vx=+0.02 vy=-0.07 yaw=-0.120 Time=49ms
+[11480] [CTRL] Offset=-34.5mm Angle=-45.7° Conf=0.89 vx=+0.02 vy=-0.07 yaw=-0.120 Time=48ms
+[11490] [CTRL] Offset=-1.1mm Angle=-46.4° Conf=0.84 vx=+0.02 vy=+0.00 yaw=-0.120 Time=47ms
+[FPS: 15.0]
+[11500] [CTRL] Offset=+22.4mm Angle=-46.3° Conf=0.85 vx=+0.02 vy=+0.03 yaw=-0.120 Time=48ms
+[GUIDED] 警告: 飞控实际模式=LOITER，重置状态
+[11510] [CTRL] Offset=+56.1mm Angle=-53.5° Conf=0.79 vx=+0.02 vy=+0.07 yaw=-0.119 Time=45ms
+[11520] [CTRL] Offset=+56.9mm Angle=-50.0° Conf=0.83 vx=+0.02 vy=+0.07 yaw=-0.120 Time=45ms
+[11530] [CTRL] Offset=+12.8mm Angle=-37.9° Conf=0.89 vx=+0.02 vy=+0.01 yaw=-0.120 Time=49ms
+[FPS: 15.0]
+[11540] [CTRL] Offset=-105.0mm Angle=-8.4° Conf=0.80 vx=+0.02 vy=-0.07 yaw=-0.120 Time=46ms
+[11550] [CTRL] Offset=-71.9mm Angle=-5.9° Conf=0.78 vx=+0.02 vy=-0.06 yaw=-0.117 Time=46ms
+[11560] [CTRL] Offset=-42.0mm Angle=+2.6° Conf=0.78 vx=+0.02 vy=-0.06 yaw=-0.117 Time=45ms
+[FPS: 15.0]
+[11570] [CTRL] Offset=-28.0mm Angle=+10.8° Conf=0.85 vx=+0.02 vy=-0.07 yaw=-0.120 Time=45ms
+[11580] [CTRL] Offset=-26.6mm Angle=+13.1° Conf=0.56 vx=+0.02 vy=-0.05 yaw=-0.083 Time=44ms
+[11590] [CTRL] Offset=-31.5mm Angle=-28.7° Conf=0.35 vx=+0.00 vy=-0.01 yaw=-0.013 Time=35ms
+[FPS: 14.8]
+[11600] [LOST] 未检测到水槽 (44ms)
+[11610] [LOST] 未检测到水槽 (63ms)
+[11620] [CTRL] Offset=-79.1mm Angle=-0.3° Conf=0.50 vx=+0.01 vy=-0.03 yaw=-0.019 Time=67ms
+[FPS: 13.7]
+[11630] [CTRL] Offset=-85.2mm Angle=-13.8° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.040 Time=73ms
+[11640] [CTRL] Offset=-64.7mm Angle=-10.3° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=76ms
+[FPS: 12.1]
+[11650] [CTRL] Offset=-66.2mm Angle=-10.0° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.041 Time=75ms
+[11660] [CTRL] Offset=-65.7mm Angle=-11.1° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.044 Time=78ms
+[FPS: 11.9]
+[11670] [CTRL] Offset=-67.0mm Angle=-9.2° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=79ms
+[11680] [CTRL] Offset=-67.1mm Angle=-10.6° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=74ms
+[11690] [CTRL] Offset=-66.4mm Angle=-10.3° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=75ms
+[FPS: 11.8]
+[11700] [CTRL] Offset=-64.8mm Angle=-9.1° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=75ms
+[11710] [CTRL] Offset=-64.4mm Angle=-8.8° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=75ms
+[FPS: 11.8]
+[11720] [CTRL] Offset=-63.2mm Angle=-8.5° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=82ms
+[11730] [CTRL] Offset=-63.2mm Angle=-8.3° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=75ms
+[11740] [CTRL] Offset=-56.4mm Angle=-5.0° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=75ms
+[FPS: 11.7]
+[11750] [CTRL] Offset=-59.1mm Angle=-6.2° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=79ms
+[11760] [CTRL] Offset=-52.6mm Angle=-2.4° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=77ms
+[FPS: 11.8]
+[11770] [CTRL] Offset=-52.2mm Angle=-2.6° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=76ms
+[11780] [CTRL] Offset=-53.9mm Angle=-5.1° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=75ms
+[FPS: 11.7]
+[11790] [CTRL] Offset=-50.9mm Angle=-1.6° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=77ms
+[11800] [CTRL] Offset=-53.1mm Angle=-3.5° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=76ms
+[11810] [CTRL] Offset=-52.4mm Angle=-3.7° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=75ms
+[FPS: 11.7]
+[11820] [CTRL] Offset=-49.8mm Angle=-2.0° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=76ms
+[11830] [CTRL] Offset=-49.4mm Angle=-1.6° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.044 Time=76ms
+[FPS: 11.8]
+[11840] [CTRL] Offset=-51.4mm Angle=-1.9° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=75ms
+[11850] [CTRL] Offset=-49.7mm Angle=-2.0° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=78ms
+[11860] [CTRL] Offset=-50.0mm Angle=-1.9° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.043 Time=76ms
+[FPS: 11.7]
+[11870] [CTRL] Offset=-52.2mm Angle=-3.4° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=75ms
+[11880] [CTRL] Offset=-50.8mm Angle=-2.7° Conf=0.50 vx=+0.01 vy=-0.04 yaw=-0.042 Time=75ms
+[FPS: 11.6]
+[11890] [CTRL] Offset=-49.8mm Angle=-1.8° Conf=0.51 vx=+0.01 vy=-0.04 yaw=-0.045 Time=75ms
+[11900] [CTRL] Offset=-49.3mm Angle=-1.7° Conf=0.55 vx=+0.02 vy=-0.05 yaw=-0.051 Time=77ms
+[FPS: 11.7]
+[11910] [CTRL] Offset=-50.2mm Angle=-1.5° Conf=0.55 vx=+0.02 vy=-0.05 yaw=-0.052 Time=75ms
+[11920] [CTRL] Offset=-51.3mm Angle=-1.1° Conf=0.56 vx=+0.02 vy=-0.05 yaw=-0.053 Time=78ms
+[11930] [CTRL] Offset=-52.2mm Angle=-0.8° Conf=0.55 vx=+0.02 vy=-0.05 yaw=-0.057 Time=76ms
+[FPS: 11.8]
+[11940] [CTRL] Offset=-50.5mm Angle=-0.8° Conf=0.60 vx=+0.02 vy=-0.05 yaw=-0.065 Time=76ms
+[11950] [CTRL] Offset=-52.1mm Angle=-0.6° Conf=0.62 vx=+0.02 vy=-0.05 yaw=-0.081 Time=75ms
+[FPS: 11.3]
+[11960] [CTRL] Offset=-51.4mm Angle=-0.6° Conf=0.61 vx=+0.02 vy=-0.05 yaw=-0.084 Time=76ms
+[11970] [CTRL] Offset=-50.2mm Angle=-0.5° Conf=0.64 vx=+0.02 vy=-0.05 yaw=-0.095 Time=82ms
+[FPS: 11.3]
+[11980] [CTRL] Offset=-50.5mm Angle=-0.4° Conf=0.64 vx=+0.02 vy=-0.05 yaw=-0.096 Time=78ms
+[11990] [CTRL] Offset=-50.4mm Angle=-0.3° Conf=0.67 vx=+0.02 vy=-0.05 yaw=-0.100 Time=74ms
+[12000] [CTRL] Offset=-49.0mm Angle=-0.3° Conf=0.68 vx=+0.02 vy=-0.06 yaw=-0.102 Time=76ms
+[FPS: 11.7]
+[12010] [CTRL] Offset=+125.7mm Angle=+2.6° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.034 Time=48ms
+[12020] [CTRL] Offset=+123.6mm Angle=+1.9° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.034 Time=52ms
+[12030] [CTRL] Offset=+125.9mm Angle=+3.1° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.033 Time=49ms
+[FPS: 15.1]
+[12040] [CTRL] Offset=+128.0mm Angle=+2.4° Conf=0.50 vx=+0.01 vy=+0.04 yaw=-0.034 Time=49ms
+[12050] [CTRL] Offset=+103.3mm Angle=-20.1° Conf=0.50 vx=+0.01 vy=+0.03 yaw=-0.023 Time=49ms
+[12060] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.7]
+[12070] [LOST] 未检测到水槽 (61ms)
+[12080] [LOST] 未检测到水槽 (61ms)
+[12090] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.3]
+[12100] [LOST] 未检测到水槽 (61ms)
+[12110] [CTRL] Offset=+121.4mm Angle=+2.2° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.013 Time=61ms
+[12120] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.5]
+[12130] [CTRL] Offset=+123.0mm Angle=+2.9° Conf=0.50 vx=+0.00 vy=+0.00 yaw=+0.000 Time=49ms
+[12140] [CTRL] Offset=+191.1mm Angle=+3.8° Conf=0.50 vx=+0.01 vy=-0.02 yaw=-0.030 Time=49ms
+[12150] [CTRL] Offset=+561.5mm Angle=+23.0° Conf=0.50 vx=+0.01 vy=+0.02 yaw=-0.020 Time=49ms
+[FPS: 14.6]
+[12160] [CTRL] Offset=+403.7mm Angle=+5.2° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.005 Time=64ms
+[12170] [CTRL] Offset=+704.6mm Angle=+9.3° Conf=0.35 vx=+0.00 vy=+0.01 yaw=-0.007 Time=61ms
+[12180] [LOST] 未检测到水槽 (68ms)
+[FPS: 14.4]
+[12190] [LOST] 未检测到水槽 (61ms)
+[12200] [LOST] 未检测到水槽 (62ms)
+[12210] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.2]
+[12220] [LOST] 未检测到水槽 (60ms)
+[12230] [LOST] 未检测到水槽 (62ms)
+[FPS: 14.3]
+[12240] [LOST] 未检测到水槽 (61ms)
+[12250] [LOST] 未检测到水槽 (60ms)
+[12260] [LOST] 未检测到水槽 (66ms)
+[FPS: 14.2]
+[12270] [LOST] 未检测到水槽 (61ms)
+[12280] [LOST] 未检测到水槽 (65ms)
+[12290] [LOST] 未检测到水槽 (60ms)
+[FPS: 14.3]
+[12300] [LOST] 未检测到水槽 (61ms)
+[12310] [LOST] 未检测到水槽 (60ms)
+[12320] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.3]
+[12330] [LOST] 未检测到水槽 (61ms)
+[12340] [LOST] 未检测到水槽 (61ms)
+[12350] [LOST] 未检测到水槽 (69ms)
+[FPS: 14.2]
+[12360] [LOST] 未检测到水槽 (61ms)
+[12370] [LOST] 未检测到水槽 (60ms)
+[12380] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.2]
+[12390] [LOST] 未检测到水槽 (61ms)
+[12400] [LOST] 未检测到水槽 (61ms)
+[12410] [LOST] 未检测到水槽 (61ms)
+[FPS: 13.8]
+[12420] [LOST] 未检测到水槽 (61ms)
+[12430] [LOST] 未检测到水槽 (67ms)
+[12440] [LOST] 未检测到水槽 (70ms)
+[FPS: 13.8]
+[12450] [LOST] 未检测到水槽 (69ms)
+[12460] [LOST] 未检测到水槽 (67ms)
+[FPS: 13.5]
+[12470] [LOST] 未检测到水槽 (70ms)
+[12480] [LOST] 未检测到水槽 (69ms)
+[12490] [LOST] 未检测到水槽 (67ms)
+[FPS: 13.3]
+[12500] [LOST] 未检测到水槽 (61ms)
+[12510] [LOST] 未检测到水槽 (63ms)
+[12520] [LOST] 未检测到水槽 (66ms)
+[FPS: 13.4]
+[12530] [LOST] 未检测到水槽 (61ms)
+[12540] [LOST] 未检测到水槽 (60ms)
+[12550] [LOST] 未检测到水槽 (67ms)
+[FPS: 14.0]
+[12560] [LOST] 未检测到水槽 (60ms)
+[12570] [LOST] 未检测到水槽 (68ms)
+[FPS: 14.0]
+[12580] [LOST] 未检测到水槽 (61ms)
+[12590] [LOST] 未检测到水槽 (61ms)
+[12600] [LOST] 未检测到水槽 (61ms)
+[FPS: 14.0]
+[12610] [LOST] 未检测到水槽 (61ms)
+[12620] [LOST] 未检测到水槽 (61ms)
+[12630] [LOST] 未检测到水槽 (67ms)
+[FPS: 14.3]
+[12640] [LOST] 未检测到水槽 (61ms)
+[12650] [LOST] 未检测到水槽 (68ms)
+[12660] [LOST] 未检测到水槽 (63ms)
+[FPS: 13.8]
+[12670] [LOST] 未检测到水槽 (70ms)
+[12680] [LOST] 未检测到水槽 (63ms)
+[12690] [LOST] 未检测到水槽 (65ms)
+[FPS: 13.4]
+[12700] [LOST] 未检测到水槽 (67ms)
+[12710] [LOST] 未检测到水槽 (62ms)
+[FPS: 13.6]
+[12720] [LOST] 未检测到水槽 (63ms)
+[12730] [LOST] 未检测到水槽 (62ms)
+[12740] [LOST] 未检测到水槽 (66ms)
+[FPS: 13.6]
+[12750] [LOST] 未检测到水槽 (69ms)
+[12760] [LOST] 未检测到水槽 (70ms)
+[12770] [LOST] 未检测到水槽 (67ms)
+[FPS: 13.3]
+[12780] [LOST] 未检测到水槽 (67ms)
+[12790] [LOST] 未检测到水槽 (66ms)
+[12800] [LOST] 未检测到水槽 (62ms)
+[FPS: 13.8]
+[12810] [LOST] 未检测到水槽 (61ms)
+[12820] [LOST] 未检测到水槽 (62ms)
+[FPS: 13.6]
+[12830] [LOST] 未检测到水槽 (62ms)
+[12840] [LOST] 未检测到水槽 (73ms)
+[12850] [LOST] 未检测到水槽 (65ms)
+[FPS: 14.0]
+[12860] [LOST] 未检测到水槽 (66ms)
+[12870] [LOST] 未检测到水槽 (59ms)
+[12880] [LOST] 未检测到水槽 (60ms)
+[FPS: 14.3]
+[12890] [LOST] 未检测到水槽 (60ms)
+[12900] [LOST] 未检测到水槽 (59ms)
+[12910] [LOST] 未检测到水槽 (65ms)
+[FPS: 14.4]
+[12920] [LOST] 未检测到水槽 (59ms)
+[12930] [LOST] 未检测到水槽 (59ms)
+[12940] [LOST] 未检测到水槽 (59ms)
+[FPS: 14.5]
+[12950] [LOST] 未检测到水槽 (66ms)
+[12960] [LOST] 未检测到水槽 (60ms)
+[12970] [LOST] 未检测到水槽 (64ms)
+[FPS: 14.2]
+[12980] [LOST] 未检测到水槽 (60ms)
+[12990] [LOST] 未检测到水槽 (61ms)
+[13000] [LOST] 未检测到水槽 (60ms)
+[FPS: 13.6]
+[13010] [LOST] 未检测到水槽 (60ms)
+[13020] [LOST] 未检测到水槽 (61ms)
+[13030] [LOST] 未检测到水槽 (63ms)
+[FPS: 14.2]
+[13040] [LOST] 未检测到水槽 (65ms)
+[13050] [LOST] 未检测到水槽 (65ms)

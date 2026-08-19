@@ -9,6 +9,7 @@ edges + Hough line segments, fits a centerline, and returns offset/angle.
 import glob
 import os
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 
@@ -307,6 +308,22 @@ class GutterDetector:
         self._lock_left_cx = None
         self._lock_right_cx = None
         self._lock_miss = 0
+        self._white_track_ready = False
+        self._white_center_px = 0.0
+        self._white_width_px = 0.0
+        self._white_angle_deg = 0.0
+        self._white_miss = 0
+        self._white_off_ready = False
+        self._white_hold_streak = 0
+        self._white_lock_streak = 0
+        self._white_pending = None
+        self._white_last_u = 0.0
+        self._seg_infer = None
+        self._seg_center_px = 0.0
+        self._seg_width_px = 0.0
+        self._seg_angle_deg = 0.0
+        self._seg_off_ready = False
+        self._seg_miss = 0
         self._overlay_line_smooth = {}
         self._fps_counter = 0
         self._fps_timer = time.time()
@@ -1244,7 +1261,7 @@ class GutterDetector:
         def fit_marker(contour):
             area = float(cv2.contourArea(contour))
             bx, by, bw, bh = cv2.boundingRect(contour)
-            # --- Position: original weighted-center polyfit (proven accurate) ---
+            # --- Position: weighted-center polyfit ---
             x_coords, left_coords, right_coords, y_coords = [], [], [], []
             segments = 10
             seg_h = max(bh // segments, 1)
@@ -1349,19 +1366,36 @@ class GutterDetector:
         max_sep = getattr(config, "GUTTER_BLUE_MAX_PAIR_SEP_PX", 560) * px_scale
         y_eval = int(roi_mask.shape[0] * getattr(config, "GUTTER_BLUE_EVAL_BOTTOM_RATIO", 0.92))
 
-        # Simple pair: top 2 markers by area = the two blue tapes
+        # Stable pair: top markers by area, prefer pair near previous center
         if len(markers) >= 2:
-            by_area = sorted(markers, key=lambda m: m["area"], reverse=True)
-            a, b = by_area[0], by_area[1]
-            ax = self._marker_cx_at(a, y_eval)
-            bx = self._marker_cx_at(b, y_eval)
-            left_m, right_m = (a, b) if ax < bx else (b, a)
-            lx = self._marker_cx_at(left_m, y_eval)
-            rx = self._marker_cx_at(right_m, y_eval)
-            sep = rx - lx
-            if min_sep <= sep <= max_sep:
-                selected = (left_m, right_m)
-                self._blue_last_pair_center = 0.5 * (lx + rx)
+            by_area = sorted(markers, key=lambda m: m["area"], reverse=True)[:5]
+            best_pair = None
+            best_score = -1
+            for i, a in enumerate(by_area):
+                for b in by_area[i + 1:]:
+                    ax = self._marker_cx_at(a, y_eval)
+                    bx2 = self._marker_cx_at(b, y_eval)
+                    left_m, right_m = (a, b) if ax < bx2 else (b, a)
+                    lx = self._marker_cx_at(left_m, y_eval)
+                    rx = self._marker_cx_at(right_m, y_eval)
+                    sep = rx - lx
+                    if sep < min_sep or sep > max_sep:
+                        continue
+                    center = 0.5 * (lx + rx)
+                    area_score = float(a["area"] + b["area"])
+                    # Soft consistency: prefer pairs near last center (50px window)
+                    stick = 0.0
+                    if self._blue_last_pair_center is not None:
+                        dist = abs(center - self._blue_last_pair_center)
+                        if dist < 50:
+                            stick = (1.0 - dist / 50.0) * area_score * 1.5
+                    score = area_score + stick
+                    if score > best_score:
+                        best_score = score
+                        best_pair = (left_m, right_m, center)
+            if best_pair is not None:
+                selected = (best_pair[0], best_pair[1])
+                self._blue_last_pair_center = best_pair[2]
 
         if selected is None and getattr(config, "GUTTER_BLUE_ALLOW_BLOB_CENTER", True):
             geom = self._blob_center_geometry(markers, roi_mask.shape)
@@ -1503,6 +1537,1542 @@ class GutterDetector:
         self._last_overlay = overlay
         return state
 
+    def _build_white_mask(self, frame):
+        """Segment PVC white U-gutter; suppress beige tile glare (higher S)."""
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        s_max = int(getattr(config, "GUTTER_WHITE_S_MAX", 55))
+        v_min = int(getattr(config, "GUTTER_WHITE_V_MIN", 135))
+        # Primary: bright + low saturation (PVC / painted white)
+        mask = cv2.inRange(
+            hsv,
+            np.array([0, 0, v_min], dtype=np.uint8),
+            np.array([180, s_max, 255], dtype=np.uint8),
+        )
+        # Overexposed white only if ALSO low-sat (tiles glare is bright but colored)
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        s = hsv[:, :, 1]
+        bright = (
+            (gray >= int(getattr(config, "GUTTER_WHITE_BRIGHT_V", 185)))
+            & (s <= int(getattr(config, "GUTTER_WHITE_BRIGHT_S_MAX", 40)))
+        ).astype(np.uint8) * 255
+        mask = cv2.bitwise_or(mask, bright)
+        mask = cv2.medianBlur(mask, 5)
+        # Less CLOSE — closing merges trough with nearby glare patches
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8), iterations=1)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8), iterations=1)
+        return mask
+
+    def _white_row_dense_run(self, row, min_w, max_w, prefer_x=None):
+        """Pick densest contiguous white run (trims shadow/glare side lobes)."""
+        cols = np.flatnonzero(row > 0)
+        if cols.size < min_w:
+            return None
+        use_dense = bool(getattr(config, "GUTTER_WHITE_USE_DENSE_RUN", True))
+        if not use_dense:
+            lx = int(cols[0])
+            rx = int(cols[-1])
+            width = rx - lx + 1
+            if width < min_w or width > max_w:
+                return None
+            return lx, rx, width
+
+        # Split into contiguous runs
+        breaks = np.where(np.diff(cols) > 1)[0] + 1
+        starts = np.concatenate(([0], breaks))
+        ends = np.concatenate((breaks, [cols.size]))
+        best = None
+        best_score = -1.0
+        for s, e in zip(starts, ends):
+            run = cols[s:e]
+            lx = int(run[0])
+            rx = int(run[-1])
+            width = rx - lx + 1
+            if width < min_w or width > max_w:
+                continue
+            # Prefer longer runs; if tracking, prefer near locked center
+            score = float(width)
+            if prefer_x is not None:
+                mid = 0.5 * (lx + rx)
+                score -= 0.35 * abs(mid - prefer_x)
+            if score > best_score:
+                best_score = score
+                best = (lx, rx, width)
+        if best is not None:
+            return best
+        # Fallback: outermost span if still within max (angled thin fill)
+        lx = int(cols[0])
+        rx = int(cols[-1])
+        width = rx - lx + 1
+        if width < min_w or width > max_w:
+            return None
+        return lx, rx, width
+
+    def _white_outer_edges_from_mask(self, roi_mask, prefer_x=None):
+        """Per-row L/R edges of densest white run; reject shadow-side merges."""
+        h, w = roi_mask.shape[:2]
+        min_fill = float(getattr(config, "GUTTER_WHITE_ROW_MIN_FILL", 0.35))
+        min_w = int(getattr(config, "GUTTER_WHITE_MIN_WIDTH_PX", 18))
+        max_w = int(getattr(config, "GUTTER_WHITE_MAX_WIDTH_PX", 95))
+        lefts, rights, ys, widths = [], [], [], []
+        for y in range(h):
+            run = self._white_row_dense_run(roi_mask[y], min_w, max_w, prefer_x=prefer_x)
+            if run is None:
+                continue
+            lx, rx, width = run
+            row = roi_mask[y]
+            fill = float(np.count_nonzero(row[lx:rx + 1])) / float(width)
+            if fill < min_fill:
+                continue
+            lefts.append(lx)
+            rights.append(rx)
+            ys.append(float(y))
+            widths.append(float(width))
+        if len(ys) < 8:
+            return None
+        return (
+            np.array(lefts, dtype=np.float64),
+            np.array(rights, dtype=np.float64),
+            np.array(ys, dtype=np.float64),
+            np.array(widths, dtype=np.float64),
+        )
+
+
+    def _white_refine_edges_with_dark_channel(
+        self, frame, roi_left, roi_top, lefts, rights, ys, w_lo, w_hi
+    ):
+        """Expand lit-rim edges leftward to include adjacent dark U-channel."""
+        if len(ys) < 8:
+            return None
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        new_L, new_R, new_Y, new_W = [], [], [], []
+        step = max(1, len(ys) // 24)
+        for i in range(0, len(ys), step):
+            y = int(ys[i])
+            gy = y + roi_top
+            if gy < 0 or gy >= gray.shape[0]:
+                continue
+            row = gray[gy].astype(np.float32)
+            # White-band coords in full image
+            wl = int(lefts[i]) + roi_left
+            wr = int(rights[i]) + roi_left
+            if wr <= wl + 4 or wr >= row.size - 2 or wl < 2:
+                continue
+            # Bright rim must actually be bright
+            rim = float(row[wl:wr + 1].mean())
+            if rim < 140:
+                continue
+            # Look LEFT of white band for dark channel (side-lit PVC)
+            search0 = max(0, wl - int(w_hi * 1.2))
+            left_seg = row[search0:wl]
+            if left_seg.size < 8:
+                continue
+            dark = left_seg < 55.0
+            # Prefer dark run nearest to the white band (rightmost dark run)
+            best_run = None
+            j = 0
+            while j < dark.size:
+                if not dark[j]:
+                    j += 1
+                    continue
+                k = j + 1
+                while k < dark.size and dark[k]:
+                    k += 1
+                if (k - j) >= 6:
+                    best_run = (j, k)  # keep last (= nearest to rim)
+                j = k
+            if best_run is None:
+                continue
+            d0 = search0 + best_run[0]
+            d1 = search0 + best_run[1]
+            # Dark must touch / nearly touch the white band
+            if wl - d1 > 20:
+                continue
+            lx = d0
+            # Optional left bright lip
+            for x in range(d0 - 1, max(0, d0 - 16) - 1, -1):
+                if row[x] >= 180:
+                    lx = x
+                    break
+            # Right edge = end of contiguous bright rim just after dark channel
+            # (do NOT keep expanding into beige floor glare)
+            search_hi = min(row.size - 1, d1 + int(w_hi))
+            bright = np.where(row[d1: search_hi + 1] >= 185)[0]
+            if bright.size == 0:
+                continue
+            # First bright after dark, then contiguous bright run
+            b0 = d1 + int(bright[0])
+            if b0 - d1 > 18:
+                continue
+            rx = b0
+            while rx < search_hi and float(row[rx + 1]) >= 170:
+                rx += 1
+                if rx - lx + 1 > w_hi * 1.20:
+                    break
+            # Cap at white-band right if white band is the rim (not floor)
+            if float(row[wl:wr + 1].mean()) >= 180:
+                rx = max(rx, wr)
+                # but trim if white band spilled into floor (sat-ish / mid gray)
+                while rx > b0 and float(row[rx]) < 185:
+                    rx -= 1
+            width = rx - lx + 1
+            if width < w_lo * 0.70 or width > w_hi * 1.20:
+                continue
+            if float(row[d0:d1].mean()) > 60:
+                continue
+            # Convert back to ROI coords
+            new_L.append(float(lx - roi_left))
+            new_R.append(float(rx - roi_left))
+            new_Y.append(float(y))
+            new_W.append(float(width))
+        if len(new_Y) < 8:
+            return None
+        return (
+            np.array(new_L, dtype=np.float64),
+            np.array(new_R, dtype=np.float64),
+            np.array(new_Y, dtype=np.float64),
+            np.array(new_W, dtype=np.float64),
+        )
+
+    def _white_u_channel_row(self, gray_row, w_lo, w_hi, prefer_x=None):
+        """Find PVC U on a gray row: dark channel + bright rim(s) under side light."""
+        n = int(gray_row.size)
+        lo = int(max(16, w_lo * 0.65))
+        hi = int(min(n - 1, w_hi * 1.35))
+        if n < lo + 4:
+            return None
+        row = gray_row.astype(np.float32)
+        k = np.array([1, 2, 3, 2, 1], dtype=np.float32)
+        k /= k.sum()
+        sm = np.convolve(row, k, mode="same")
+        dark = sm < 50.0
+        # Contiguous dark runs (channel bottom / deep shadow)
+        runs = []
+        i = 0
+        while i < n:
+            if not dark[i]:
+                i += 1
+                continue
+            j = i + 1
+            while j < n and dark[j]:
+                j += 1
+            if 8 <= (j - i) <= int(hi * 0.90):
+                runs.append((i, j))
+            i = j
+        if not runs:
+            return None
+        best = None
+        best_score = -1e18
+        for d0, d1 in runs:
+            d_mid = 0.5 * (d0 + d1 - 1)
+            if prefer_x is not None and abs(d_mid - prefer_x) > 130:
+                continue
+            # Bright rim to the right of dark (common under right-side light)
+            r_bright = None
+            b_end = None
+            for x in range(d1, min(n - 1, d1 + int(hi))):
+                if sm[x] >= 180:
+                    r_bright = x
+                    break
+            if r_bright is not None:
+                b_end = r_bright
+                while b_end < n - 1 and sm[b_end + 1] >= 140 and (b_end + 1 - d0 + 1) <= hi:
+                    b_end += 1
+            l_bright = None
+            for x in range(d0 - 1, max(0, d0 - int(hi)) - 1, -1):
+                if sm[x] >= 180:
+                    l_bright = x
+                    break
+            if r_bright is None and l_bright is None:
+                continue
+            lx = d0 if l_bright is None else l_bright
+            rx = (d1 - 1) if b_end is None else b_end
+            lx = min(lx, d0)
+            rx = max(rx, d1 - 1)
+            width = rx - lx + 1
+            if width < lo or width > hi:
+                continue
+            mid = float(sm[d0:d1].mean())
+            left_e = float(sm[lx: lx + max(2, width // 7)].mean())
+            right_e = float(sm[rx - max(2, width // 7) + 1: rx + 1].mean())
+            depth = max(left_e, right_e) - mid
+            if depth < 40:
+                continue
+            bright_near = False
+            if r_bright is not None and (r_bright - d1) <= 22:
+                bright_near = True
+            if l_bright is not None and (d0 - l_bright) <= 22:
+                bright_near = True
+            if not bright_near:
+                continue
+            score = depth * 1.5 + width * 0.5 + (50.0 - mid) * 0.3
+            if prefer_x is not None:
+                score -= 0.40 * abs(0.5 * (lx + rx) - prefer_x)
+            if max(left_e, right_e) >= 200:
+                score += 25.0
+            # Prefer wider full-channel over thin rim scrap
+            score += max(0.0, width - 35.0) * 1.2
+            if score > best_score:
+                best_score = score
+                best = (lx, rx, width, depth)
+        return best
+
+    def _white_u_channel_edges_from_gray(
+        self, frame, roi_left, roi_top, roi_h, roi_w, prefer_x=None, w_lo=None, w_hi=None
+    ):
+        """Full-ROI gray U-channel edges (works when white mask only sees lit rim)."""
+        w_lo = float(w_lo if w_lo is not None else getattr(config, "GUTTER_WHITE_EXPECT_W_LO", 38))
+        w_hi = float(w_hi if w_hi is not None else getattr(config, "GUTTER_WHITE_EXPECT_W_HI", 85))
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        lefts, rights, ys, widths = [], [], [], []
+        # Sample every 4 rows; track with narrower search
+        step_y = 4 if self._white_track_ready else 3
+        for y in range(0, roi_h, step_y):
+            gy = y + roi_top
+            if gy < 0 or gy >= gray.shape[0]:
+                continue
+            row = gray[gy, roi_left: roi_left + roi_w]
+            hit = self._white_u_channel_row(row, w_lo, w_hi, prefer_x=prefer_x)
+            if hit is None:
+                continue
+            lx, rx, width, _depth = hit
+            lefts.append(float(lx))
+            rights.append(float(rx))
+            ys.append(float(y))
+            widths.append(float(width))
+        if len(ys) < 10:
+            return None
+        return (
+            np.array(lefts, dtype=np.float64),
+            np.array(rights, dtype=np.float64),
+            np.array(ys, dtype=np.float64),
+            np.array(widths, dtype=np.float64),
+        )
+
+    def _white_u_profile_score(self, frame, roi_left, roi_top, lefts, rights, ys):
+        """Score U-channel: edges brighter than middle (rejects flat tile glare)."""
+        if len(ys) < 8:
+            return 0.0
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        scores = []
+        step = max(1, len(ys) // 12)
+        for i in range(0, len(ys), step):
+            y = int(ys[i]) + roi_top
+            if y < 0 or y >= gray.shape[0]:
+                continue
+            lx = int(lefts[i]) + roi_left
+            rx = int(rights[i]) + roi_left
+            if rx - lx < 16:
+                continue
+            lx = max(0, lx)
+            rx = min(gray.shape[1] - 1, rx)
+            row = gray[y, lx:rx + 1].astype(np.float32)
+            if row.size < 16:
+                continue
+            n = row.size
+            edge = 0.5 * (float(row[: max(2, n // 5)].mean()) + float(row[-max(2, n // 5):].mean()))
+            mid = float(row[n // 3: 2 * n // 3].mean())
+            scores.append(edge - mid)
+        if not scores:
+            return 0.0
+        return float(np.median(scores))
+
+    def _white_region_sat(self, frame, roi_left, roi_top, lefts, rights, ys):
+        """Mean HSV saturation inside fitted L/R band (tile glare is high-S)."""
+        if len(ys) < 6:
+            return 255.0
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        sats = []
+        step = max(1, len(ys) // 10)
+        for i in range(0, len(ys), step):
+            y = int(ys[i]) + roi_top
+            if y < 0 or y >= hsv.shape[0]:
+                continue
+            lx = int(lefts[i]) + roi_left
+            rx = int(rights[i]) + roi_left
+            if rx - lx < 10:
+                continue
+            lx = max(0, lx)
+            rx = min(hsv.shape[1] - 1, rx)
+            sats.append(float(hsv[y, lx:rx + 1, 1].mean()))
+        if not sats:
+            return 255.0
+        return float(np.median(sats))
+
+    def _white_is_glare(self, frame, roi_left, roi_top, lefts, rights, ys, width, y_span):
+        """True if detection looks like flat beige tile glare, not PVC trough."""
+        sat = self._white_region_sat(frame, roi_left, roi_top, lefts, rights, ys)
+        u = self._white_u_profile_score(frame, roi_left, roi_top, lefts, rights, ys)
+        sat_max = float(getattr(config, "GUTTER_WHITE_MAX_REGION_SAT", 58))
+        min_u = float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0))
+        # Flat glare / grout-in-glare: no U-channel (edges darker or flat)
+        if u < min_u:
+            return True, sat, u
+        # Strong U-channel (dark trough + bright rim) is never glare, even if
+        # shadow pixels inside the band have high HSV saturation.
+        if u >= min_u * 3.0:
+            return False, sat, u
+        # Beige tile glare: high saturation. PVC trough: low sat.
+        if sat > sat_max:
+            return True, sat, u
+        # Flat bright patch with short span and no U shape
+        min_good = float(getattr(config, "GUTTER_WHITE_MIN_GOOD_SPAN_PX", 140))
+        if y_span < min_good * 0.75 and u < float(getattr(config, "GUTTER_WHITE_MIN_U_FOR_SHORT", 5.0)):
+            return True, sat, u
+        # Very wide + high-ish sat = glare merge
+        w_hi = float(getattr(config, "GUTTER_WHITE_EXPECT_W_HI", 85))
+        if width > w_hi * 1.15 and sat > sat_max * 0.85:
+            return True, sat, u
+        return False, sat, u
+
+    def _white_edges_best_u(
+        self, frame, roi_left, roi_top, blob_mask, prefer_seeds, w_lo, w_hi
+    ):
+        """Try several prefer_x seeds; keep the long trough-like band with best U."""
+        best = None
+        best_score = -1e18
+        band = int(getattr(config, "GUTTER_WHITE_BAND_HALF_PX", 70))
+        min_u = float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0))
+        min_good = float(getattr(config, "GUTTER_WHITE_MIN_GOOD_SPAN_PX", 160))
+        h, w = blob_mask.shape[:2]
+        seeds = []
+        for px in prefer_seeds:
+            if px is None:
+                continue
+            seeds.append(float(px))
+        # Scan across blob columns so merged glare+trough still finds the U channel
+        cols = np.flatnonzero(blob_mask.max(axis=0) > 0)
+        if cols.size:
+            x0 = int(cols[0])
+            x1 = int(cols[-1])
+            step = max(20, band // 3)
+            for x in range(x0 + band // 2, x1 - band // 2 + 1, step):
+                seeds.append(float(x))
+        # Dedup
+        uniq = []
+        for s in seeds:
+            if all(abs(s - u0) > 10 for u0 in uniq):
+                uniq.append(s)
+        cx_roi = float(self.cx - roi_left)
+        expect_w = 0.5 * (w_lo + w_hi)
+        for prefer_x in uniq:
+            x0 = max(0, int(prefer_x - band))
+            x1 = min(w, int(prefer_x + band))
+            band_mask = np.zeros_like(blob_mask)
+            band_mask[:, x0:x1] = blob_mask[:, x0:x1]
+            edges = self._white_outer_edges_from_mask(band_mask, prefer_x=prefer_x)
+            if edges is None:
+                continue
+            lefts, rights, ys, widths = edges
+            med_w = float(np.median(widths))
+            y_span = float(ys.max() - ys.min())
+            if med_w < w_lo * 0.55 or med_w > w_hi * 1.35:
+                continue
+            if y_span < min_good * 0.50:
+                continue
+            u = self._white_u_profile_score(frame, roi_left, roi_top, lefts, rights, ys)
+            mid = float(np.median(0.5 * (lefts + rights)))
+            # U dominates: true trough U≈20-45, glare/grout ≤0, lit-rim false ~10-20
+            # Span is secondary — don't let a long glare band beat a shorter trough.
+            score = (
+                u * 55.0
+                + min(y_span, 320.0) * 1.2
+                - abs(med_w - expect_w) * 6.0
+                - abs(mid - cx_roi) * 0.55
+            )
+            if u < min_u:
+                score -= 1200.0
+            # Far from camera center needs stronger U (first-lock glare trap)
+            if abs(mid - cx_roi) > 120 and u < min_u * 3.0:
+                score -= 400.0
+            if score > best_score:
+                best_score = score
+                best = (edges, u, med_w, y_span, mid)
+        return best
+
+    def _detect_seg_gutter(self, frame):
+        """YOLO-seg gutter mask → centerline offset for FC."""
+        now = time.time()
+        state = {
+            "valid": False,
+            "offset_px": 0,
+            "offset_cm": 0.0,
+            "angle_deg": 0.0,
+            "gutter_width_px": 0,
+            "confidence": 0.0,
+            "timestamp": now,
+            "mode": "seg",
+        }
+        overlay = frame.copy()
+        cv2.line(overlay, (self.cx, 0), (self.cx, self.height - 1), (0, 255, 0), 2)
+
+        if self._seg_infer is None:
+            try:
+                from seg_gutter.gutter_seg import GutterSegInfer
+            except ImportError:
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                from seg_gutter.gutter_seg import GutterSegInfer
+            weights = getattr(config, "GUTTER_SEG_WEIGHTS", "")
+            self._seg_infer = GutterSegInfer(
+                weights=weights,
+                conf=float(getattr(config, "GUTTER_SEG_CONF", 0.25)),
+                imgsz=int(getattr(config, "GUTTER_SEG_IMGSZ", 640)),
+            )
+
+        try:
+            from seg_gutter.gutter_seg import mask_to_centerline
+        except ImportError:
+            from seg_gutter.gutter_seg import mask_to_centerline  # noqa: F401
+
+        try:
+            mask, conf, box = self._seg_infer.predict_mask(frame)
+        except FileNotFoundError as e:
+            _overlay_put_text(overlay, f"SEG no weights: {e}", (12, 28), 0.45, (0, 128, 255), 2)
+            self._last_overlay = overlay
+            return state
+        except Exception as e:
+            _overlay_put_text(overlay, f"SEG err: {type(e).__name__}", (12, 28), 0.50, (0, 128, 255), 2)
+            self._last_overlay = overlay
+            return state
+
+        if mask is None:
+            self._seg_miss += 1
+            if self._seg_off_ready and self._seg_miss <= int(getattr(config, "GUTTER_WHITE_MAX_HOLD_FRAMES", 5)):
+                offset_px = float(self._smooth_offset_px)
+                state.update({
+                    "valid": True,
+                    "offset_px": int(round(offset_px)),
+                    "offset_cm": float(offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+                    "angle_deg": float(self._seg_angle_deg),
+                    "gutter_width_px": int(round(self._seg_width_px)),
+                    "confidence": 0.35,
+                    "blue_mode": "SEG_HOLD",
+                    "jump_hold": True,
+                })
+                _overlay_put_text(
+                    overlay,
+                    f"SEG HOLD off={state['offset_px']}px",
+                    (12, 28), 0.55, (0, 200, 255), 2,
+                )
+                self._last_overlay = overlay
+                self._last_state = dict(state)
+                return state
+            _overlay_put_text(overlay, "SEG no mask", (12, 28), 0.55, (0, 128, 255), 2)
+            self._last_overlay = overlay
+            return state
+
+        # Prefer real seg-mask centerline (correct when camera is tilted).
+        # Classical white/U refine only as backup for near-vertical flight views.
+        geom = mask_to_centerline(
+            mask,
+            min_area=float(getattr(config, "GUTTER_SEG_MIN_AREA", 800)),
+        )
+        if geom is not None and abs(float(geom[4])) < 12.0 and box is not None and hasattr(
+            self, "_white_u_channel_edges_from_gray"
+        ):
+            x1, y1, x2, y2 = [int(v) for v in box[:4]]
+            x1, y1 = max(0, x1), max(0, y1)
+            x2, y2 = min(self.width, x2), min(self.height, y2)
+            prefer = 0.5 * (x1 + x2) - float(self.roi_left)
+            try:
+                gray_edges = self._white_u_channel_edges_from_gray(
+                    frame,
+                    self.roi_left,
+                    self.roi_top,
+                    self.roi_bottom - self.roi_top,
+                    self.roi_right - self.roi_left,
+                    prefer_x=prefer,
+                    w_lo=float(getattr(config, "GUTTER_WHITE_EXPECT_W_LO", 38)),
+                    w_hi=float(getattr(config, "GUTTER_WHITE_EXPECT_W_HI", 85)),
+                )
+            except Exception:
+                gray_edges = None
+            if gray_edges is not None:
+                gL, gR, gY, gW = gray_edges
+                mids = 0.5 * (gL + gR) + self.roi_left
+                keep = (mids >= x1 - 20) & (mids <= x2 + 20)
+                if int(keep.sum()) >= 12:
+                    gL, gR, gY, gW = gL[keep], gR[keep], gY[keep], gW[keep]
+                    mids2 = 0.5 * (gL + gR)
+                    ang = float(np.degrees(np.arctan(np.polyfit(gY, mids2, 1)[0])))
+                    if abs(ang) < 15.0:
+                        geom = (gL + self.roi_left, gR + self.roi_left, gY + self.roi_top, gW, ang)
+
+        if geom is None:
+            # fallback: box geometric center
+            x1, y1, x2, y2 = [float(v) for v in box[:4]]
+            center_x = 0.5 * (x1 + x2)
+            width = max(40.0, min(90.0, (x2 - x1) * 0.25))
+            angle_deg = 0.0
+            lefts = np.array([center_x - width * 0.5, center_x - width * 0.5])
+            rights = np.array([center_x + width * 0.5, center_x + width * 0.5])
+            ys = np.array([y1, y2], dtype=np.float64)
+            widths = np.array([width, width])
+            geom = (lefts, rights, ys, widths, angle_deg)
+
+        lefts, rights, ys, widths, angle_deg = geom
+        mids = 0.5 * (lefts + rights)
+        # Flight offset: use near-camera band (lower image), not tip which is often incomplete
+        y_lo = float(np.percentile(ys, 45))
+        y_hi = float(np.percentile(ys, 90))
+        band = (ys >= y_lo) & (ys <= y_hi)
+        if int(band.sum()) < 6:
+            band = ys >= float(np.percentile(ys, 40))
+        center_x = float(np.median(mids[band]))
+        width = float(np.median(widths[band]))
+        y_bot = float(np.median(ys[band]))
+        geom_offset = center_x - float(self.cx)
+
+        # Draw mask tint + oriented box
+        tint = overlay.copy()
+        tint[mask > 0] = (0, 180, 255)
+        overlay = cv2.addWeighted(overlay, 0.72, tint, 0.28, 0)
+        ys_m, xs_m = np.where(mask > 0)
+        if xs_m.size >= 40:
+            rect = cv2.minAreaRect(
+                np.column_stack([xs_m.astype(np.float32), ys_m.astype(np.float32)])
+            )
+            box_pts = cv2.boxPoints(rect).astype(np.int32)
+            cv2.drawContours(overlay, [box_pts], 0, (255, 180, 0), 2)
+
+        # Smooth centerline (robust polyfit on inliers) — no jagged polyline
+        if len(ys) >= 6:
+            mids_f = mids.copy()
+            coef = np.polyfit(ys, mids_f, 1)
+            pred = np.polyval(coef, ys)
+            resid = np.abs(mids_f - pred)
+            thr = max(8.0, float(np.median(resid)) * 2.5)
+            inlier = resid <= thr
+            if int(inlier.sum()) >= 6:
+                coef = np.polyfit(ys[inlier], mids_f[inlier], 1)
+                lc = np.polyfit(ys[inlier], lefts[inlier], 1)
+                rc = np.polyfit(ys[inlier], rights[inlier], 1)
+            else:
+                lc = np.polyfit(ys, lefts, 1)
+                rc = np.polyfit(ys, rights, 1)
+            y0, y1 = int(ys.min()), int(ys.max())
+            cv2.line(
+                overlay,
+                (int(np.polyval(lc, y0)), y0),
+                (int(np.polyval(lc, y1)), y1),
+                (0, 255, 255),
+                2,
+            )
+            cv2.line(
+                overlay,
+                (int(np.polyval(rc, y0)), y0),
+                (int(np.polyval(rc, y1)), y1),
+                (0, 255, 255),
+                2,
+            )
+            cv2.line(
+                overlay,
+                (int(np.polyval(coef, y0)), y0),
+                (int(np.polyval(coef, y1)), y1),
+                (0, 0, 255),
+                3,
+            )
+            # Keep FC center on fitted line at near-band y (smoother than raw median)
+            center_x = float(np.polyval(coef, y_bot))
+            geom_offset = center_x - float(self.cx)
+        cb_x = int(round(center_x))
+        cv2.circle(overlay, (cb_x, int(y_bot)), 7, (0, 0, 255), -1)
+        cv2.circle(overlay, (self.cx, int(y_bot)), 9, (0, 255, 0), 2)
+
+        a = float(getattr(config, "GUTTER_SEG_SMOOTH_ALPHA", 0.40))
+        step = float(getattr(config, "GUTTER_SEG_MAX_OFFSET_JUMP_PX", 28))
+        if not self._seg_off_ready:
+            self._smooth_offset_px = geom_offset
+            self._seg_center_px = center_x
+            self._seg_width_px = width
+            self._seg_angle_deg = angle_deg
+            self._seg_off_ready = True
+        else:
+            d = geom_offset - self._smooth_offset_px
+            if abs(d) > step:
+                geom_offset = self._smooth_offset_px + step * (1.0 if d > 0 else -1.0)
+            self._smooth_offset_px = a * geom_offset + (1.0 - a) * self._smooth_offset_px
+            self._seg_center_px = a * center_x + (1.0 - a) * self._seg_center_px
+            self._seg_width_px = a * width + (1.0 - a) * self._seg_width_px
+            self._seg_angle_deg = a * angle_deg + (1.0 - a) * self._seg_angle_deg
+        self._seg_miss = 0
+        offset_px = float(self._smooth_offset_px)
+        ang_out = float(self._seg_angle_deg)
+
+        state.update({
+            "valid": True,
+            "offset_px": int(round(offset_px)),
+            "offset_cm": float(offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+            "angle_deg": float(ang_out),
+            "gutter_width_px": int(round(self._seg_width_px)),
+            "confidence": float(conf),
+            "center_bottom_x": cb_x,
+            "blue_mode": "SEG",
+        })
+        _overlay_put_text(
+            overlay,
+            f"SEG off={state['offset_px']}px ang={ang_out:+.1f} "
+            f"w={state['gutter_width_px']} conf={conf:.2f}",
+            (12, 28), 0.58, (0, 255, 255), 2,
+        )
+        _overlay_put_text(
+            overlay,
+            "green=cam  yellow=edges  red=mid  orange=mask/OBB",
+            (12, 52), 0.45, (180, 180, 180), 1,
+        )
+        self._last_overlay = overlay
+        self._last_state = dict(state)
+        return state
+
+    def _detect_white_gutter(self, frame):
+        """White PVC U-gutter: white mask → outer edges → mid-line center/angle."""
+        now = time.time()
+        state = {
+            "valid": False,
+            "offset_px": 0,
+            "offset_cm": 0.0,
+            "angle_deg": 0.0,
+            "gutter_width_px": 0,
+            "confidence": 0.0,
+            "timestamp": now,
+            "mode": "white",
+        }
+        mask = self._build_white_mask(frame)
+        self._last_mask = mask
+        roi_top, roi_bottom = self.roi_top, self.roi_bottom
+        roi_left, roi_right = self.roi_left, self.roi_right
+        roi_mask = mask[roi_top:roi_bottom, roi_left:roi_right]
+        overlay = frame.copy()
+        cv2.rectangle(
+            overlay,
+            (roi_left, roi_top),
+            (roi_right - 1, roi_bottom - 1),
+            (255, 180, 0),
+            1,
+        )
+        cv2.line(overlay, (self.cx, roi_top), (self.cx, roi_bottom - 1), (0, 255, 0), 2)
+
+        contours, _ = cv2.findContours(roi_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        min_area = float(getattr(config, "GUTTER_WHITE_MIN_AREA", 800))
+        min_h = int(getattr(config, "GUTTER_WHITE_MIN_HEIGHT_PX", 60))
+        # Floor glare spots are round/fat; trough is elongated
+        min_aspect = float(getattr(config, "GUTTER_WHITE_MIN_ASPECT", 2.0))
+        max_circ = float(getattr(config, "GUTTER_WHITE_MAX_CIRCULARITY", 0.55))
+        w_lo = float(getattr(config, "GUTTER_WHITE_EXPECT_W_LO", 38))
+        w_hi = float(getattr(config, "GUTTER_WHITE_EXPECT_W_HI", 85))
+        best = None
+        best_score = -1.0
+        elongated = []  # keep strong trough candidates for final pick
+        for c in contours:
+            area = float(cv2.contourArea(c))
+            if area < min_area:
+                continue
+            x, y, bw, bh = cv2.boundingRect(c)
+            rect = cv2.minAreaRect(c)
+            rw, rh = float(rect[1][0]), float(rect[1][1])
+            long_side = max(rw, rh, 1.0)
+            short_side = max(min(rw, rh), 1.0)
+            aspect = long_side / short_side
+            peri = float(cv2.arcLength(c, True))
+            circ = (4.0 * np.pi * area / (peri * peri)) if peri > 1 else 1.0
+            # Circular / blob glare (lamp reflection) — never a trough
+            if circ > max_circ and aspect < 2.2:
+                continue
+            if long_side < min_h and bh < min_h:
+                continue
+            min_bh = int(getattr(config, "GUTTER_WHITE_MIN_SPAN_PX", 70))
+            # Short fat patch = glare; require real length
+            if not self._white_track_ready:
+                if long_side < float(getattr(config, "GUTTER_WHITE_MIN_LONG_PX", 140)):
+                    continue
+                if aspect < min_aspect and bh / max(bw, 1) < min_aspect:
+                    continue
+            else:
+                if bh < min_bh * 0.35 and long_side < min_bh * 0.60:
+                    continue
+                if aspect < 1.35 and bh / max(bw, 1) < 1.35:
+                    continue
+            cx_blob = x + bw * 0.5
+            if short_side < w_lo * 0.50:
+                continue
+            # Fat merged glare+floor blobs are OK as carriers — U-scan peels trough later
+            fat_mult = float(getattr(config, "GUTTER_WHITE_FAT_SHORT_MULT", 1.25))
+            is_fat = short_side > w_hi * fat_mult or bw > w_hi * 1.8
+            if short_side > w_hi * 3.5 and not is_fat:
+                continue
+            search = float(getattr(config, "GUTTER_WHITE_TRACK_SEARCH_PX", 140))
+            if self._white_track_ready:
+                if abs(cx_blob - (self._white_center_px - roi_left)) > search:
+                    continue
+            # Corner glare penalty (bottom-right lamp blob in flight video)
+            corner_pen = 0.0
+            margin = int(getattr(config, "GUTTER_WHITE_CORNER_MARGIN_PX", 80))
+            if x < margin or x + bw > (roi_right - roi_left) - margin:
+                if bh < 160 or aspect < 2.5:
+                    corner_pen += 400.0
+            if y + bh > (roi_bottom - roi_top) - margin and aspect < 2.5:
+                corner_pen += 350.0
+            # Far-right short patches (grout-in-glare) — heavy penalty on first lock
+            if not self._white_track_ready:
+                if cx_blob + roi_left > self.width * 0.72 and aspect < 3.5:
+                    corner_pen += 600.0
+                if short_side > w_hi * 1.6 and aspect < 2.5:
+                    corner_pen += 500.0
+            center_pen = abs(cx_blob - (self.cx - roi_left)) * 0.05
+            track_pen = 0.0
+            width_pen = 0.0
+            if short_side < w_lo:
+                width_pen += (w_lo - short_side) * 6.0
+            elif short_side > w_hi and not is_fat:
+                width_pen += (short_side - w_hi) * 12.0
+            elif is_fat:
+                # Prefer elongated trough-shaped carriers over round glare blobs
+                width_pen += (short_side - w_hi) * 4.0
+            # Elongation dominates score — trough always beats round glare
+            aspect_bonus = min(aspect, 10.0) * 120.0
+            length_bonus = long_side * 6.0 + bh * 4.0
+            circ_pen = max(0.0, circ - 0.35) * 800.0
+            if self._white_track_ready:
+                track_pen = abs(cx_blob - (self._white_center_px - roi_left)) * 1.20
+                if self._white_width_px > 1:
+                    width_pen += abs(short_side - self._white_width_px) * 3.0
+            score = (
+                area * 0.08 + length_bonus + aspect_bonus
+                - center_pen - track_pen - width_pen - circ_pen - corner_pen
+            )
+            cand = (c, x, y, bw, bh, area, short_side, aspect, circ, score, is_fat)
+            if aspect >= 2.0 and long_side >= 120:
+                elongated.append(cand)
+            if score > best_score:
+                best_score = score
+                best = cand
+
+        # If any clearly elongated trough exists, never keep a fat glare blob
+        if elongated:
+            elongated.sort(key=lambda t: t[9], reverse=True)
+            top = elongated[0]
+            if best is None or best[7] < 2.0 or (best[7] < 2.5 and top[7] >= 2.5):
+                best = top
+            # Prefer thinner elongated trough over fat merged blob when both exist
+            if best is not None and best[10] and top[7] >= 3.0 and top[6] <= w_hi * 1.2:
+                best = top
+        if best is not None:
+            best = best[:7]  # drop aspect/circ/score/is_fat for downstream unpack
+
+        # No good contour: recover trough via U-scored bands across full ROI
+        _band_edges = None
+        if best is None:
+            picked = self._white_edges_best_u(
+                frame,
+                roi_left,
+                roi_top,
+                roi_mask,
+                prefer_seeds=[
+                    float(self._white_center_px - roi_left) if self._white_track_ready else None,
+                    float(self.cx - roi_left),
+                ],
+                w_lo=w_lo,
+                w_hi=w_hi,
+            )
+            if picked is not None:
+                edges_try, u_try, med_w, y_span0, mid = picked
+                min_u = float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0))
+                if u_try >= min_u and y_span0 >= float(
+                    getattr(config, "GUTTER_WHITE_MIN_GOOD_SPAN_PX", 140)
+                ) * 0.7:
+                    _L, _R, _Y, _W = edges_try
+                    bx = int(np.median(_L))
+                    bw = int(max(np.median(_R) - np.median(_L), 1))
+                    by = int(_Y.min())
+                    bh = int(max(_Y.max() - _Y.min(), 1))
+                    best = (None, bx, by, bw, bh, float(bw * bh), float(med_w))
+                    _band_edges = edges_try
+            if best is None:
+                # Gray U-channel recovery when white mask is empty / glare-only
+                prefer = (
+                    float(self._white_center_px - roi_left)
+                    if self._white_track_ready
+                    else float(self.cx - roi_left)
+                )
+                gray_edges = self._white_u_channel_edges_from_gray(
+                    frame,
+                    roi_left,
+                    roi_top,
+                    roi_mask.shape[0],
+                    roi_mask.shape[1],
+                    prefer_x=prefer,
+                    w_lo=w_lo,
+                    w_hi=w_hi,
+                )
+                if gray_edges is not None:
+                    _L, _R, _Y, _W = gray_edges
+                    g_u = self._white_u_profile_score(frame, roi_left, roi_top, _L, _R, _Y)
+                    med_w = float(np.median(_W))
+                    y_span0 = float(_Y.max() - _Y.min())
+                    if (
+                        g_u >= float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0))
+                        and y_span0 >= 90
+                        and w_lo * 0.55 <= med_w <= w_hi * 1.35
+                    ):
+                        bx = int(np.median(_L))
+                        bw = int(max(np.median(_R) - np.median(_L), 1))
+                        by = int(_Y.min())
+                        bh = int(max(_Y.max() - _Y.min(), 1))
+                        best = (None, bx, by, bw, bh, float(bw * bh), float(med_w))
+                        _band_edges = gray_edges
+                        self._white_last_u = float(g_u)
+
+        if best is None:
+            self._white_miss += 1
+            self._white_lock_streak = 0
+            self._white_pending = None
+            if self._white_miss >= getattr(config, "GUTTER_TRACK_RESET_MISSES", 12):
+                self._white_track_ready = False
+                self._white_off_ready = False
+            if self._white_track_ready and getattr(self, "_white_off_ready", False):
+                self._white_hold_streak = getattr(self, "_white_hold_streak", 0) + 1
+                max_hold = int(getattr(config, "GUTTER_WHITE_MAX_HOLD_FRAMES", 5))
+                if self._white_hold_streak <= max_hold:
+                    offset_px = float(self._smooth_offset_px)
+                    ang_out = float(self._white_angle_deg)
+                    state.update({
+                        "valid": True,
+                        "offset_px": int(round(offset_px)),
+                        "offset_cm": float(offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+                        "angle_deg": float(ang_out),
+                        "gutter_width_px": int(round(self._white_width_px)),
+                        "confidence": 0.40,
+                        "center_bottom_x": int(round(self._white_center_px)),
+                        "blue_mode": "WHITE_HOLD",
+                        "jump_hold": True,
+                    })
+                    _overlay_put_text(
+                        overlay,
+                        f"WHITE HOLD off={state['offset_px']}px (miss)",
+                        (12, 28), 0.55, (0, 200, 255), 2,
+                    )
+                    self._last_overlay = overlay
+                    self._last_state = dict(state)
+                    return state
+                self._white_track_ready = False
+                self._white_off_ready = False
+                self._white_hold_streak = 0
+            self._last_overlay = overlay
+            return state
+
+        _c, bx, by, bw, bh, area, short_side = best
+        if _band_edges is not None:
+            edges = _band_edges
+        else:
+            blob_mask = np.zeros_like(roi_mask)
+            if _c is not None:
+                cv2.drawContours(blob_mask, [_c], -1, 255, -1)
+                blob_mask = cv2.dilate(blob_mask, np.ones((3, 3), np.uint8), iterations=1)
+            else:
+                blob_mask = roi_mask.copy()
+            prefer_x = None
+            if self._white_track_ready:
+                prefer_x = float(self._white_center_px - roi_left)
+            elif abs((bx + bw * 0.5) - (self.cx - roi_left)) < 180:
+                prefer_x = float(bx + bw * 0.5)
+
+            fat_mult = float(getattr(config, "GUTTER_WHITE_FAT_SHORT_MULT", 1.25))
+            # Always U-scan: white mask often keeps only the lit rim; dense-run
+            # alone locks onto glare/grout. U-profile peels the real trough.
+            scan_mask = cv2.bitwise_or(blob_mask, roi_mask)
+            seeds = [
+                prefer_x,
+                float(bx + bw * 0.5),
+                float(self.cx - roi_left),
+            ]
+            if self._white_track_ready:
+                seeds.insert(0, float(self._white_center_px - roi_left))
+            picked = self._white_edges_best_u(
+                frame, roi_left, roi_top, scan_mask, seeds, w_lo, w_hi
+            )
+            edges = None
+            u_pick = -999.0
+            if picked is not None:
+                edges, u_pick, _, _, _ = picked
+                min_u = float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0))
+                if u_pick < min_u and not self._white_track_ready:
+                    edges = None
+            # Gray U when white path missing or looks like lit-rim / far lock
+            need_gray = edges is None or (not self._white_track_ready)
+            if edges is not None:
+                eL, eR, eY, eW = edges
+                e_mid = float(np.median(0.5 * (eL + eR)))
+                e_off = abs(e_mid - (self.cx - roi_left))
+                e_w = float(np.median(eW))
+                if e_off > 40:
+                    need_gray = True
+                if e_w < w_lo * 1.05 and u_pick < 35:
+                    need_gray = True
+            if need_gray:
+                prefer_gray = prefer_x if prefer_x is not None else float(self.cx - roi_left)
+                if self._white_track_ready:
+                    prefer_gray = float(self._white_center_px - roi_left)
+                gray_edges = self._white_u_channel_edges_from_gray(
+                    frame,
+                    roi_left,
+                    roi_top,
+                    roi_mask.shape[0],
+                    roi_mask.shape[1],
+                    prefer_x=prefer_gray,
+                    w_lo=w_lo,
+                    w_hi=w_hi,
+                )
+                if gray_edges is not None:
+                    gL, gR, gY, gW = gray_edges
+                    g_u = self._white_u_profile_score(frame, roi_left, roi_top, gL, gR, gY)
+                    g_mid = float(np.median(0.5 * (gL + gR)))
+                    g_span = float(gY.max() - gY.min())
+                    g_w = float(np.median(gW))
+                    use_gray = False
+                    if edges is None and g_u >= float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0)):
+                        use_gray = True
+                    elif edges is not None:
+                        eL, eR, eY, eW = edges
+                        e_mid = float(np.median(0.5 * (eL + eR)))
+                        if g_u > u_pick + 4.0 and g_span >= 90:
+                            use_gray = True
+                        elif g_u >= 15 and abs(g_mid - (self.cx - roi_left)) + 30 < abs(
+                            e_mid - (self.cx - roi_left)
+                        ):
+                            use_gray = True
+                    if use_gray and w_lo * 0.55 <= g_w <= w_hi * 1.35 and g_span >= 80:
+                        edges = gray_edges
+                        u_pick = g_u
+            if edges is None and prefer_x is not None:
+                band = int(getattr(config, "GUTTER_WHITE_BAND_HALF_PX", 70))
+                x0 = max(0, int(prefer_x - band))
+                x1 = min(blob_mask.shape[1], int(prefer_x + band))
+                band_mask = np.zeros_like(blob_mask)
+                band_mask[:, x0:x1] = cv2.bitwise_or(blob_mask[:, x0:x1], roi_mask[:, x0:x1])
+                edges = self._white_outer_edges_from_mask(band_mask, prefer_x=prefer_x)
+            if edges is None:
+                edges = self._white_outer_edges_from_mask(blob_mask, prefer_x=prefer_x)
+            if edges is None:
+                self._white_miss += 1
+                self._last_overlay = overlay
+                return state
+            # Stash U so strong trough can snap past rate-limit
+            self._white_last_u = float(u_pick)
+
+        # Expand lit-rim white edges to full dark-channel + bright rim
+        self._white_used_refine = False
+        refined = self._white_refine_edges_with_dark_channel(
+            frame, roi_left, roi_top, edges[0], edges[1], edges[2], w_lo, w_hi
+        )
+        if refined is not None:
+            rL, rR, rY, rW = refined
+            r_w = float(np.median(rW))
+            e_w = float(np.median(edges[3]))
+            # Always prefer refined when it is meaningfully wider (full channel)
+            if r_w >= e_w + 6 or r_w >= w_lo * 0.85:
+                edges = refined
+                self._white_used_refine = True
+                self._white_last_u = max(
+                    float(getattr(self, "_white_last_u", 0.0)),
+                    self._white_u_profile_score(frame, roi_left, roi_top, rL, rR, rY),
+                )
+
+        lefts, rights, ys, widths = edges
+        mids = 0.5 * (lefts + rights)
+
+        left_coef = right_coef = mid_coef = None
+        if len(ys) >= 6:
+            left_coef = np.polyfit(ys, lefts, 1)
+            right_coef = np.polyfit(ys, rights, 1)
+            mid_coef = np.polyfit(ys, mids, 1)
+            angle_deg = float(np.degrees(np.arctan(mid_coef[0])))
+        else:
+            angle_deg = 0.0
+
+        y_bot = float(np.percentile(ys, 50))  # mid-height; 75% pulls diagonal trough right
+        if mid_coef is not None and getattr(config, "GUTTER_WHITE_USE_FIT_CENTER", True):
+            left_bot = float(np.polyval(left_coef, y_bot))
+            right_bot = float(np.polyval(right_coef, y_bot))
+            width = max(right_bot - left_bot, 1.0)
+            center_roi = 0.5 * (left_bot + right_bot)
+        else:
+            bot = ys >= np.percentile(ys, 35)
+            left_bot = float(np.median(lefts[bot]))
+            right_bot = float(np.median(rights[bot]))
+            width = right_bot - left_bot
+            center_roi = 0.5 * (left_bot + right_bot)
+        # Prefer median mid when fit is steep (bottom sample biases diagonal)
+        if mid_coef is not None and abs(angle_deg) > 12.0:
+            center_roi = float(np.median(mids))
+            width = float(np.median(widths))
+            left_bot = center_roi - 0.5 * width
+            right_bot = center_roi + 0.5 * width
+        center_full = center_roi + roi_left
+        med_w = float(np.median(widths))
+
+        # Vertical span of fitted edges (reject tiny corner false locks)
+        y_span = float(ys.max() - ys.min()) if len(ys) else 0.0
+        min_span = float(getattr(config, "GUTTER_WHITE_MIN_SPAN_PX", 70))
+        span_bad = y_span < min_span
+
+        glare, sat_mean, u_score = self._white_is_glare(
+            frame, roi_left, roi_top, lefts, rights, ys, width, y_span
+        )
+        # Shape glare: short patch (circular lamp reflection) even if low-sat white
+        min_good = float(getattr(config, "GUTTER_WHITE_MIN_GOOD_SPAN_PX", 140))
+        mid_x_full = float(center_full)
+        if (not glare) and y_span < min_good:
+            if abs(angle_deg) < 10.0 and width >= 45:
+                glare = True
+                sat_mean = max(sat_mean, 99.0)
+            elif mid_x_full > self.width - 110 or mid_x_full < 110:
+                glare = True
+                sat_mean = max(sat_mean, 99.0)
+            elif float(ys.max()) + roi_top > self.height - 90:
+                glare = True
+                sat_mean = max(sat_mean, 99.0)
+        if glare:
+            # Do not undo a successful dark-channel refine with glare rescue
+            if getattr(self, "_white_used_refine", False) and float(
+                getattr(self, "_white_last_u", 0.0)
+            ) >= float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0)) * 2.0:
+                glare = False
+        if glare:
+            # Current edges are flat glare/grout — try to peel real U-trough from ROI
+            min_u = float(getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0))
+            rescued = self._white_edges_best_u(
+                frame,
+                roi_left,
+                roi_top,
+                roi_mask,
+                prefer_seeds=[
+                    float(self._white_center_px - roi_left) if self._white_track_ready else None,
+                    float(self.cx - roi_left),
+                    float(center_roi),
+                ],
+                w_lo=w_lo,
+                w_hi=w_hi,
+            )
+            if rescued is not None and rescued[1] >= min_u:
+                edges, u_score, med_w, y_span, _ = rescued
+                self._white_last_u = float(u_score)
+                lefts, rights, ys, widths = edges
+                mids = 0.5 * (lefts + rights)
+                left_coef = right_coef = mid_coef = None
+                if len(ys) >= 6:
+                    left_coef = np.polyfit(ys, lefts, 1)
+                    right_coef = np.polyfit(ys, rights, 1)
+                    mid_coef = np.polyfit(ys, mids, 1)
+                    angle_deg = float(np.degrees(np.arctan(mid_coef[0])))
+                else:
+                    angle_deg = 0.0
+                y_bot = float(np.percentile(ys, 50))
+                if mid_coef is not None and getattr(config, "GUTTER_WHITE_USE_FIT_CENTER", True):
+                    left_bot = float(np.polyval(left_coef, y_bot))
+                    right_bot = float(np.polyval(right_coef, y_bot))
+                    width = max(right_bot - left_bot, 1.0)
+                    center_roi = 0.5 * (left_bot + right_bot)
+                else:
+                    bot = ys >= np.percentile(ys, 35)
+                    left_bot = float(np.median(lefts[bot]))
+                    right_bot = float(np.median(rights[bot]))
+                    width = right_bot - left_bot
+                    center_roi = 0.5 * (left_bot + right_bot)
+                if mid_coef is not None and abs(angle_deg) > 12.0:
+                    center_roi = float(np.median(mids))
+                    width = float(np.median(widths))
+                    left_bot = center_roi - 0.5 * width
+                    right_bot = center_roi + 0.5 * width
+                center_full = center_roi + roi_left
+                med_w = float(np.median(widths))
+                y_span = float(ys.max() - ys.min()) if len(ys) else 0.0
+                span_bad = y_span < min_span
+                glare = False
+                sat_mean = self._white_region_sat(
+                    frame, roi_left, roi_top, lefts, rights, ys
+                )
+            else:
+                # Do not lock / update on beige tile glare
+                if self._white_track_ready and getattr(self, "_white_off_ready", False):
+                    self._white_hold_streak = getattr(self, "_white_hold_streak", 0) + 1
+                    max_hold = int(getattr(config, "GUTTER_WHITE_MAX_HOLD_FRAMES", 5))
+                    if self._white_hold_streak <= max_hold:
+                        offset_px = float(self._smooth_offset_px)
+                        ang_out = float(self._white_angle_deg)
+                        state.update({
+                            "valid": True,
+                            "offset_px": int(round(offset_px)),
+                            "offset_cm": float(offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+                            "angle_deg": float(ang_out),
+                            "gutter_width_px": int(round(self._white_width_px)),
+                            "confidence": 0.30,
+                            "blue_mode": "WHITE_HOLD",
+                            "jump_hold": True,
+                        })
+                        _overlay_put_text(
+                            overlay,
+                            f"WHITE HOLD (glare u={u_score:.0f})",
+                            (12, 28), 0.55, (0, 200, 255), 2,
+                        )
+                        self._last_overlay = overlay
+                        self._last_state = dict(state)
+                        return state
+                    self._white_track_ready = False
+                    self._white_off_ready = False
+                    self._white_hold_streak = 0
+                _overlay_put_text(
+                    overlay,
+                    f"WHITE REJECT glare sat={sat_mean:.0f} u={u_score:.0f}",
+                    (12, 28), 0.55, (0, 128, 255), 2,
+                )
+                self._last_overlay = overlay
+                return state
+
+        hard_max = float(getattr(config, "GUTTER_WHITE_HARD_MAX_WIDTH_PX", 100))
+        w_lock = float(getattr(config, "GUTTER_WHITE_WIDTH_LOCK_PX", 18))
+        width_spike = bool(width > hard_max or med_w > hard_max or width < w_lo * 0.40)
+        if width < w_lo * 0.65 or width > w_hi * 1.30:
+            width_spike = True
+        if self._white_track_ready and self._white_width_px > 1:
+            rel = width / self._white_width_px
+            if abs(width - self._white_width_px) > w_lock * 1.5 or rel < 0.55 or rel > 1.50:
+                width_spike = True
+            elif abs(width - self._white_width_px) > w_lock:
+                width = 0.55 * self._white_width_px + 0.45 * width
+
+        max_abs_ang = float(getattr(config, "GUTTER_WHITE_MAX_ABS_ANGLE_DEG", 42.0))
+        angle_bad = abs(angle_deg) > max_abs_ang
+        # Only reject short+steep patches (tile corner), not long diagonal trough
+        if y_span < 100 and abs(angle_deg) > 32.0:
+            angle_bad = True
+        if self._white_track_ready:
+            dang = abs(angle_deg - self._white_angle_deg)
+            if dang > float(getattr(config, "GUTTER_WHITE_MAX_ANGLE_JUMP_DEG", 10.0)) * 2.5:
+                angle_bad = True
+
+        # Draw raw geometry for debug
+        y0 = int(ys.min()) + roi_top
+        y1 = int(ys.max()) + roi_top
+        if left_coef is not None and right_coef is not None and mid_coef is not None:
+            lx0 = int(round(np.polyval(left_coef, ys.min()) + roi_left))
+            lx1 = int(round(np.polyval(left_coef, ys.max()) + roi_left))
+            rx0 = int(round(np.polyval(right_coef, ys.min()) + roi_left))
+            rx1 = int(round(np.polyval(right_coef, ys.max()) + roi_left))
+            mx0 = int(round(0.5 * (lx0 + rx0)))
+            mx1 = int(round(0.5 * (lx1 + rx1)))
+            cv2.line(overlay, (lx0, y0), (lx1, y1), (0, 255, 255), 3)
+            cv2.line(overlay, (rx0, y0), (rx1, y1), (0, 255, 255), 3)
+            cv2.line(overlay, (mx0, y0), (mx1, y1), (0, 0, 255), 3)
+            cb_x = int(round(0.5 * (
+                np.polyval(left_coef, y_bot) + np.polyval(right_coef, y_bot)
+            ) + roi_left))
+        else:
+            cb_x = int(round(center_full))
+            cv2.line(overlay, (cb_x, y0), (cb_x, y1), (0, 0, 255), 3)
+        cv2.circle(overlay, (cb_x, y1), 7, (0, 0, 255), -1)
+        cv2.circle(overlay, (self.cx, y1), 9, (0, 255, 0), 2)
+        cv2.rectangle(
+            overlay,
+            (bx + roi_left, by + roi_top),
+            (bx + bw + roi_left, by + bh + roi_top),
+            (80, 180, 255),
+            1,
+        )
+
+        geom_offset = float(cb_x) - float(self.cx)
+        max_jump = float(getattr(config, "GUTTER_WHITE_MAX_OFFSET_JUMP_PX", 18))
+        strong_u = float(getattr(self, "_white_last_u", 0.0)) >= float(
+            getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 8.0)
+        ) * 1.5
+        offset_jump = (
+            getattr(self, "_white_off_ready", False)
+            and abs(geom_offset - self._smooth_offset_px) > max_jump
+            and not strong_u
+        )
+        # Freeze only on clearly wrong geometry. Width spikes while tracked
+        # are handled by band crop + rate-limit (HOLD freeze = "卡住").
+        freeze = angle_bad
+        if span_bad and y_span < min_span * 0.50:
+            freeze = True
+        if width_spike and not self._white_track_ready:
+            freeze = True
+        if width_spike and self._white_track_ready and width > hard_max * 1.15:
+            freeze = True  # still absurd after band crop
+        if offset_jump and self._white_track_ready and self._white_width_px > 1:
+            if abs(width - self._white_width_px) > w_lock * 1.2 and y_span < min_span:
+                freeze = True
+
+        if freeze and self._white_track_ready and getattr(self, "_white_off_ready", False):
+            self._white_hold_streak = getattr(self, "_white_hold_streak", 0) + 1
+            max_hold = int(getattr(config, "GUTTER_WHITE_MAX_HOLD_FRAMES", 5))
+            if self._white_hold_streak > max_hold:
+                # Drop: stop feeding bad/stale control to FC
+                self._white_track_ready = False
+                self._white_off_ready = False
+                self._white_hold_streak = 0
+                self._white_lock_streak = 0
+                self._white_miss += 1
+                _overlay_put_text(
+                    overlay,
+                    "WHITE DROP (unstable)",
+                    (12, 28), 0.55, (0, 128, 255), 2,
+                )
+                self._last_overlay = overlay
+                return state
+            offset_px = float(self._smooth_offset_px)
+            ang_out = float(self._white_angle_deg)
+            state.update({
+                "valid": True,
+                "offset_px": int(round(offset_px)),
+                "offset_cm": float(offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+                "angle_deg": float(ang_out),
+                "gutter_width_px": int(round(self._white_width_px)),
+                "confidence": 0.42,
+                "center_bottom_x": int(round(self._white_center_px)),
+                "left_bottom_x": int(round(left_bot + roi_left)),
+                "right_bottom_x": int(round(right_bot + roi_left)),
+                "blue_mode": "WHITE_HOLD",
+                "jump_hold": True,
+            })
+            why = ("wide" if width_spike else "ang" if angle_bad else "span" if span_bad else "jump")
+            _overlay_put_text(
+                overlay,
+                f"WHITE HOLD off={state['offset_px']}px ang={ang_out:+.1f} "
+                f"w={state['gutter_width_px']} ({why})",
+                (12, 28), 0.55, (0, 200, 255), 2,
+            )
+            self._last_overlay = overlay
+            self._last_state = dict(state)
+            return state
+
+        if freeze and not self._white_track_ready:
+            self._white_miss += 1
+            self._white_lock_streak = 0
+            self._white_pending = None
+            _overlay_put_text(
+                overlay,
+                f"WHITE REJECT w={width:.0f} ang={angle_deg:+.1f}",
+                (12, 28), 0.55, (0, 128, 255), 2,
+            )
+            self._last_overlay = overlay
+            return state
+
+        # Require N consistent frames before first lock / re-lock
+        need_lock = int(getattr(config, "GUTTER_WHITE_LOCK_FRAMES", 2))
+        max_init_off = float(getattr(config, "GUTTER_WHITE_MAX_INIT_OFFSET_PX", 260))
+        if not self._white_track_ready:
+            # Allow diagonal trough if long; only reject tiny/wild patches
+            max_init_ang = float(getattr(config, "GUTTER_WHITE_MAX_INIT_ANGLE_DEG", 45.0))
+            bad_init = (
+                y_span < min_span
+                or width < w_lo * 0.70
+                or width > w_hi * 1.25
+                or (abs(angle_deg) > max_init_ang and y_span < 180)
+                or float(getattr(self, "_white_last_u", 0.0)) < float(
+                    getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 5.0)
+                )
+            )
+            # Weak-U far lock = lit rim / glare, not trough center
+            u_now = float(getattr(self, "_white_last_u", 0.0))
+            if abs(geom_offset) > 100 and u_now < 18.0:
+                bad_init = True
+            if abs(geom_offset) > 180 and u_now < 28.0:
+                bad_init = True
+            # Strong U near center is always OK even if width a bit thin
+            if u_now >= 30.0 and abs(geom_offset) < 120 and y_span >= 120:
+                bad_init = False
+                if width < w_lo * 0.55 or width > w_hi * 1.40:
+                    bad_init = True
+            if bad_init:
+                self._white_lock_streak = 0
+                self._white_pending = None
+                _overlay_put_text(
+                    overlay,
+                    f"WHITE WAIT span={y_span:.0f} w={width:.0f} "
+                    f"ang={angle_deg:+.0f} off={geom_offset:+.0f}",
+                    (12, 28), 0.50, (0, 200, 255), 2,
+                )
+                self._last_overlay = overlay
+                return state
+            if abs(geom_offset) > max_init_off and y_span < 200:
+                self._white_lock_streak = 0
+                self._white_pending = None
+                _overlay_put_text(
+                    overlay,
+                    f"WHITE WAIT far off={geom_offset:+.0f} span={y_span:.0f}",
+                    (12, 28), 0.50, (0, 200, 255), 2,
+                )
+                self._last_overlay = overlay
+                return state
+            pend = self._white_pending
+            if (
+                pend is not None
+                and abs(center_full - pend["c"]) < 55
+                and abs(width - pend["w"]) < 18
+                and abs(angle_deg - pend["a"]) < 18
+            ):
+                self._white_lock_streak += 1
+            else:
+                self._white_lock_streak = 1
+            self._white_pending = {"c": center_full, "w": width, "a": angle_deg}
+            if self._white_lock_streak < need_lock:
+                _overlay_put_text(
+                    overlay,
+                    f"WHITE LOCKING {self._white_lock_streak}/{need_lock} "
+                    f"w={width:.0f} off={geom_offset:+.0f} span={y_span:.0f}",
+                    (12, 28), 0.55, (0, 255, 180), 2,
+                )
+                # Provisional valid so preview doesn't look like dropped frames
+                state.update({
+                    "valid": True,
+                    "offset_px": int(round(geom_offset)),
+                    "offset_cm": float(geom_offset / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+                    "angle_deg": float(angle_deg),
+                    "gutter_width_px": int(round(width)),
+                    "confidence": 0.35,
+                    "center_bottom_x": int(cb_x),
+                    "blue_mode": "WHITE_LOCKING",
+                })
+                self._last_overlay = overlay
+                self._last_state = dict(state)
+                return state
+
+        # Reject tile-corner / glare patches that look like short steep lines
+        min_good = float(getattr(config, "GUTTER_WHITE_MIN_GOOD_SPAN_PX", 140))
+        false_tile = (
+            y_span < min_good
+            and abs(angle_deg) > float(getattr(config, "GUTTER_WHITE_FALSE_TILE_ANGLE_DEG", 28.0))
+        )
+        corner_margin = int(getattr(config, "GUTTER_WHITE_CORNER_MARGIN_PX", 80))
+        near_corner = (
+            cb_x < corner_margin
+            or cb_x > self.width - corner_margin
+        )
+        if false_tile or (near_corner and y_span < min_good):
+            if self._white_track_ready and getattr(self, "_white_off_ready", False):
+                # If previous track was a long trough, don't jump to tile patch
+                if self._white_width_px > 1 and y_span < min_good * 0.85:
+                    self._white_hold_streak = getattr(self, "_white_hold_streak", 0) + 1
+                    if self._white_hold_streak > int(getattr(config, "GUTTER_WHITE_MAX_HOLD_FRAMES", 5)):
+                        self._white_track_ready = False
+                        self._white_off_ready = False
+                        self._white_hold_streak = 0
+                        _overlay_put_text(overlay, "WHITE DROP (tile)", (12, 28), 0.55, (0, 128, 255), 2)
+                        self._last_overlay = overlay
+                        return state
+                    offset_px = float(self._smooth_offset_px)
+                    ang_out = float(self._white_angle_deg)
+                    state.update({
+                        "valid": True,
+                        "offset_px": int(round(offset_px)),
+                        "offset_cm": float(offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)),
+                        "angle_deg": float(ang_out),
+                        "gutter_width_px": int(round(self._white_width_px)),
+                        "confidence": 0.35,
+                        "blue_mode": "WHITE_HOLD",
+                        "jump_hold": True,
+                    })
+                    _overlay_put_text(
+                        overlay,
+                        f"WHITE HOLD off={state['offset_px']}px (tile)",
+                        (12, 28), 0.55, (0, 200, 255), 2,
+                    )
+                    self._last_overlay = overlay
+                    self._last_state = dict(state)
+                    return state
+            _overlay_put_text(
+                overlay,
+                f"WHITE REJECT tile span={y_span:.0f} ang={angle_deg:+.0f}",
+                (12, 28), 0.55, (0, 128, 255), 2,
+            )
+            self._last_overlay = overlay
+            return state
+
+        self._white_hold_streak = 0
+        self._white_lock_streak = need_lock
+
+        # Strict per-frame rate limits (real motion is slow vs false jumps)
+        # Strong U-trough may snap past rate-limit to escape a prior glare lock.
+        step_c = float(getattr(config, "GUTTER_WHITE_CENTER_STEP_PX", 14))
+        step_off = float(getattr(config, "GUTTER_WHITE_MAX_OFFSET_JUMP_PX", 18))
+        strong_u = float(getattr(self, "_white_last_u", 0.0)) >= float(
+            getattr(config, "GUTTER_WHITE_MIN_U_SCORE", 8.0)
+        ) * 1.5
+        if self._white_track_ready and not strong_u:
+            dc = float(cb_x) - self._white_center_px
+            if abs(dc) > step_c:
+                cb_x = int(round(self._white_center_px + step_c * (1.0 if dc > 0 else -1.0)))
+            geom_offset = float(cb_x) - float(self.cx)
+        elif self._white_track_ready and strong_u:
+            geom_offset = float(cb_x) - float(self.cx)
+
+        a_off = float(getattr(config, "GUTTER_WHITE_SMOOTH_ALPHA", 0.35))
+        a_ang = float(getattr(config, "GUTTER_WHITE_ANGLE_SMOOTH_ALPHA", 0.30))
+        max_ang = float(getattr(config, "GUTTER_WHITE_MAX_ANGLE_JUMP_DEG", 10.0))
+        if not self._white_track_ready:
+            self._white_center_px = float(cb_x)
+            self._white_width_px = width
+            self._white_angle_deg = angle_deg
+            self._white_track_ready = True
+            self._smooth_ready = False
+            self._white_off_ready = False
+            self._white_pending = None
+        else:
+            self._white_center_px = a_off * float(cb_x) + (1.0 - a_off) * self._white_center_px
+            self._white_width_px = a_off * width + (1.0 - a_off) * self._white_width_px
+            d_ang = angle_deg - self._white_angle_deg
+            if abs(d_ang) > max_ang and not strong_u:
+                angle_deg = self._white_angle_deg + max_ang * (1.0 if d_ang > 0 else -1.0)
+            self._white_angle_deg = a_ang * angle_deg + (1.0 - a_ang) * self._white_angle_deg
+        self._white_miss = 0
+        ang_out = float(self._white_angle_deg)
+
+        conf = max(0.35, min(1.0, area / max(min_area * 8.0, 1.0)))
+        conf *= max(0.55, min(1.0, med_w / max(self._white_width_px, 1.0)))
+        if not getattr(self, "_white_off_ready", False):
+            self._smooth_offset_px = geom_offset
+            self._smooth_angle_deg = float(ang_out)
+            self._smooth_ready = True
+            self._white_off_ready = True
+        else:
+            d_off = geom_offset - self._smooth_offset_px
+            if abs(d_off) > step_off and not strong_u:
+                geom_offset = self._smooth_offset_px + step_off * (1.0 if d_off > 0 else -1.0)
+            self._smooth_offset_px = a_off * geom_offset + (1.0 - a_off) * self._smooth_offset_px
+            self._smooth_angle_deg = float(ang_out)
+        offset_px = float(self._smooth_offset_px)
+        self._white_center_px = float(cb_x)
+        offset_cm = offset_px / max(float(getattr(config, "PIXELS_PER_CM", 5.0)), 1e-6)
+
+        state.update({
+            "valid": True,
+            "offset_px": int(round(offset_px)),
+            "offset_cm": float(offset_cm),
+            "angle_deg": float(ang_out),
+            "gutter_width_px": int(round(self._white_width_px)),
+            "confidence": float(conf),
+            "center_bottom_x": int(cb_x),
+            "left_bottom_x": int(round(left_bot + roi_left)),
+            "right_bottom_x": int(round(right_bot + roi_left)),
+            "blue_mode": "WHITE",
+        })
+        _overlay_put_text(
+            overlay,
+            f"WHITE off={state['offset_px']}px ang={state['angle_deg']:+.1f} "
+            f"w={state['gutter_width_px']} conf={conf:.2f}",
+            (12, 28), 0.58, (0, 255, 255), 2,
+        )
+        _overlay_put_text(
+            overlay,
+            "green=cam  yellow=edges  red=mid",
+            (12, 52), 0.45, (180, 180, 180), 1,
+        )
+        self._last_overlay = overlay
+        self._last_state = dict(state)
+        self._track_ready = True
+        self._track_center_px = float(cb_x)
+        self._track_width_px = float(self._white_width_px)
+        return state
+
     def _candidate_lines(self, edges):
         min_len = getattr(config, "GUTTER_HOUGH_MIN_LINE_LEN", 55)
         max_gap = getattr(config, "GUTTER_HOUGH_MAX_GAP", 24)
@@ -1609,7 +3179,7 @@ class GutterDetector:
         self._last_frame = frame
         self._auto_exp_guard(frame)
         mode = getattr(config, "GUTTER_MODE", "blue")
-        if mode in ("blue", "single"):
+        if mode in ("blue", "single", "white", "seg"):
             self._fps_counter += 1
             if now - self._fps_timer >= 1.0:
                 self._actual_fps = self._fps_counter / (now - self._fps_timer)
@@ -1628,7 +3198,11 @@ class GutterDetector:
                 return cached
 
             scale = float(getattr(config, "GUTTER_DETECT_DOWNSCALE", 1.0))
-            if mode == "single":
+            if mode == "seg":
+                state = self._detect_seg_gutter(frame)
+            elif mode == "white":
+                state = self._detect_white_gutter(frame)
+            elif mode == "single":
                 state = self._detect_single_line(frame)
             elif 0.2 <= scale < 1.0:
                 small = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)

@@ -170,7 +170,7 @@ function refresh(){
   document.getElementById('h').innerHTML=
    (j.yaw_only?'<span class="yaw">YAW-ONLY</span> ':
    (j.center_only?'<span class="lat">CENTER-ONLY</span> ':
-   (!j.yaw_only&&!j.center_only?'<span class="yaw">DUAL-ALIGN</span> ':''))+
+   (!j.yaw_only&&!j.center_only?'<span class="yaw">DUAL-ALIGN</span> ':'')))+
    '<span class="'+(j.valid?'ok':'bad')+'">'+(j.status||'')+'</span> '+
    'off='+Number(j.offset_px||0).toFixed(0)+'px / '+Number(j.offset_cm||0).toFixed(1)+'cm '+
    'ang='+Number(j.angle_deg||0).toFixed(1)+'\u00b0'+
@@ -218,7 +218,9 @@ function refresh(){
    '<span class="yaw">\u504f\u822a: '+yawHint(j)+' &nbsp; yaw='+Number(j.yaw_cmd||0).toFixed(3)+' rad/s</span> '+
    '<span class="fwd">vx='+Number(j.vx_cmd||0).toFixed(3)+' vz='+Number(j.vz_cmd||0).toFixed(3)+'</span>';
   document.getElementById('maskimg').src='/mask?_='+Date.now();
- }).catch(function(){});
+ }).catch(function(e){
+	  document.getElementById('h').innerHTML='<span class=\"bad\">FETCH ERROR</span> '+e;
+	 });
 }
 setInterval(refresh,80);
 refresh();

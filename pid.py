@@ -23,7 +23,9 @@ class PID:
         if self._prev_time is None:
             self._prev_time = now
             self._prev_error = error
-            return 0.0
+            # First sample: still apply P so motion starts immediately after reset.
+            p0 = self.kp * error
+            return max(-self.max_out, min(self.max_out, p0))
 
         if dt is None:
             dt = now - self._prev_time

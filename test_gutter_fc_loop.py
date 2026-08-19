@@ -879,16 +879,49 @@ class GutterFCLoopTest:
             self._update_left_tof(now)
             self._update_armed_state(now)
             st = self.detector.get_gutter_state()
+            is_single = st.get("mode", "") == "single"
             if self.args.yaw_only:
                 vx, vy, yaw, _ = self._compute_yaw_only_cmds(st, dt)
             elif self.args.center_only:
                 vx, vy, yaw, _ = self._compute_center_only_cmds(st, dt)
+            elif is_single:
+                # Simple PID path — same as original test_line_fc_loop.py
+                if not st["valid"]:
+                    vy, yaw = self._coast.update(False, 0.0, 0.0, dt)
+                    if vy == 0.0 and yaw == 0.0:
+                        self.line_pid.reset()
+                        self.yaw_pid.reset()
+                    vx = 0.0
+                    self._align_stage = "SIMPLE"
+                else:
+                    alpha = config.OFFSET_FILTER_ALPHA
+                    raw = st["offset_cm"]
+                    self._filtered_offset = alpha * raw + (1.0 - alpha) * self._filtered_offset
+                    raw_ang = float(st.get("angle_deg", 0.0))
+                    self._filtered_angle = alpha * raw_ang + (1.0 - alpha) * self._filtered_angle
+                    off = 0.0
+                    if abs(self._filtered_offset * config.PIXELS_PER_CM) >= config.OFFSET_DEADBAND_PX:
+                        off = self._filtered_offset
+                    vy = self.line_pid.update(off, dt)
+                    ang = st["angle_deg"]
+                    if abs(ang) < config.ANGLE_DEADBAND_DEG:
+                        ang = 0.0
+                    yaw = self.yaw_pid.update(-ang, dt)
+                    vy = max(-config.MAX_LATERAL_SPEED, min(config.MAX_LATERAL_SPEED, vy))
+                    yaw_cap = getattr(config, "MAX_YAW_RATE_CAP", config.YAW_MAX_OUT)
+                    yaw = max(-yaw_cap, min(yaw_cap, yaw))
+                    vy, yaw = self._coast.update(True, vy, yaw, dt)
+                    vx = 0.0
+                    self._align_stage = "SIMPLE"
+                tof_emergency = False
             else:
                 vx, vy, yaw, _ = self._compute_cmds(st, dt)
-            vx, vy, yaw = self._apply_stable_track_gate(st, now, vx, vy, yaw)
+            if not is_single:
+                vx, vy, yaw = self._apply_stable_track_gate(st, now, vx, vy, yaw)
             vx, vy, yaw, tof_emergency = self._apply_left_tof_safety(vx, vy, yaw, now)
-            vx, vy, yaw = self._quality_gate(st, vx, vy, yaw)
-            vx, vy, yaw = self._apply_cmd_deadzone(vx, vy, yaw, st)
+            if not is_single:
+                vx, vy, yaw = self._quality_gate(st, vx, vy, yaw)
+                vx, vy, yaw = self._apply_cmd_deadzone(vx, vy, yaw, st)
             if self._arm_settle_active(now):
                 vx, vy, yaw = self._hover_zero()
             reason = "OK"
