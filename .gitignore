@@ -58,3 +58,4 @@ focus_probe/
 models_cults3d/
 px4_logs/
 logs/
+_*.txt
